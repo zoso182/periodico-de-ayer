@@ -1,4 +1,4 @@
-const CACHE = 'periodico-v2';
+const CACHE = 'periodico-v3';
 const FILES = ['.', 'index.html', 'manifest.json', 'sw.js'];
 
 self.addEventListener('install', e => {
@@ -16,7 +16,6 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  // Para index.html siempre intenta red primero
   if (e.request.url.includes('index.html') || e.request.mode === 'navigate') {
     e.respondWith(
       fetch(e.request).catch(() => caches.match(e.request) || caches.match('./'))
