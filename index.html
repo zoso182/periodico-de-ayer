@@ -122,7 +122,14 @@ textarea.note{width:100%;min-height:70px;border:1px solid var(--line);border-rad
 .leg b{color:var(--ink-soft);font-weight:600;font-variant-numeric:tabular-nums}
 .hint{text-align:center;color:var(--ink-soft);font-size:.85rem;margin:6px 0}
 .empty{text-align:center;border:1px solid var(--line);background:var(--wash);border-radius:10px;padding:22px;margin:18px 0;color:var(--ink-soft)}
-.empty .textbtn{margin-top:10px;color:var(--ink)}
+.summary-list{margin:16px 0;display:flex;flex-direction:column;gap:8px}
+.summary-list.year{gap:18px}
+.sum-item,.month-sum div{padding:8px 12px;background:var(--wash);border-radius:8px;font-size:.95rem}
+.month-sum b{display:block;margin-bottom:6px;font-weight:700}
+.dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:420px;margin:12px auto}
+.dcell{aspect-ratio:1;border:1px solid var(--line);border-radius:8px;background:none;padding:2px;cursor:pointer;position:relative}
+.dcell .c{width:100%;height:100%;border-radius:6px;background-size:cover;background-position:center;display:block}
+.dcell.blank{opacity:.4}
 
 .ygrid{display:grid;grid-template-columns:1.7em repeat(12,1fr);gap:3px 4px;max-width:480px;margin:6px auto 0;align-items:center}
 .ygrid .h{text-align:center;font-size:.75rem;font-weight:600;color:var(--ink-soft)}
@@ -199,7 +206,7 @@ const GROUPS=[
 const TRACKERS=[
   {id:'dia',g:'dia',title:'¿Cómo fue el día?',type:'single',opts:[['5',P.mint],['4',P.lime],['3',P.sun],['2',P.tang],['1',P.coral]]},
   {id:'humor',g:'dia',title:'Humor',type:'slots',opts:[['Energética',P.tang],['Feliz',P.sun],['Bien',P.mint],['Cansada',P.lilac],['Estresada',P.coral],['Ansiosa',P.pink],['Molesta',P.brown],['Aburrida',P.gray],['Distraída',P.sky]]},
-  {id:'clima',g:'dia',title:'Clima',type:'slots',opts:[['☀️ Sol',P.sun],['🌤️ Sol y nubes',P.lime],['☁️ Nubes',P.gray],['🌦️ Nubes y lluvia',P.teal],['🌧️ Lluvia',P.sky],['⛈️ Tormenta',P.navy],['💨 Viento',P.lilac],['❄️ Nieve',P.pink]]},
+  {id:'clima',g:'dia',title:'Clima',type:'slots',opts:[['☀️ Despejado',P.sun],['🌤️ Sol y nubes',P.lime],['☁️ Nubes',P.gray],['🌦️ Nubes y lluvia',P.teal],['🌧️ Lluvia',P.sky],['⛈️ Tormenta',P.navy],['💨 Viento',P.lilac],['❄️ Nieve',P.pink]]},
   {id:'temp',g:'dia',title:'Temperatura',type:'single',opts:[['-0 °C',P.navy],['0–5',P.sky],['6–10',P.teal],['11–15',P.mint],['15–20',P.lime],['20–25',P.sun],['25–30',P.tang],['30–35',P.coral],['35+',P.wine]]},
   {id:'trabajo',g:'dia',title:'Trabajo hoy',type:'single',opts:[['Normal',P.sky],['Divertido',P.sun],['Productivo',P.mint],['Estresante',P.coral],['Agotador',P.lilac],['No trabajé',P.gray]]},
   {id:'sueno',g:'dia',title:'Sueño',type:'single',opts:[['Divertido',P.sun],['Triste',P.sky],['Extraño',P.lilac],['Terror',P.navy],['Feliz',P.mint],['No recuerdo',P.gray]]},
@@ -218,7 +225,7 @@ const TRACKERS=[
   {id:'medicina',g:'salud',title:'Medicina',type:'multi',opts:[['Metilfenidato',P.sky],['Fluoxetina',P.lilac],['Paracetamol',P.sun],['Otros',P.gray]]},
   {id:'regla',g:'salud',title:'Regla',type:'single',opts:[['Nada',P.gray],['Manchas',P.pink],['Ligero',P.coral],['Regular',P.wine],['Masivo','#6E2236']]},
 
-  {id:'hobbies',g:'habitos',title:'Hobbies',type:'multi',excl:true,opts:[['Nada',P.gray],['Pintar',P.pink],['Series',P.sky],['Películas',P.lilac],['Armar',P.sun]]},
+  {id:'hobbies',g:'habitos',title:'Hobbies',type:'multi',excl:true,opts:[['Nada',P.gray],['Pintar',P.pink],['Series',P.sky],['Películas',P.lilac],['Armar',P.sun],['Avanzar proyectos',P.teal],['Ver deportes',P.navy],['Jugar',P.tang]]},
   {id:'habitos',g:'habitos',title:'Hábitos',type:'multi',opts:[['Hacer la cama',P.sun],['Bañarme',P.sky],['Lavarme los dientes',P.mint],['Lavar ropa',P.lilac],['Cama antes de las 12',P.navy],['Moverme 20 min',P.tang]]},
 
   {id:'momento',g:'recordar',title:'Mejor momento del día',type:'text'},
@@ -452,68 +459,79 @@ function demoBox(){return GAS?'':'<div class="btnrow" style="justify-content:cen
    VISTA MES
    ========================================================= */
 function renderMes(){
-  const list=TRACKERS.filter(isOn),t=byId[mesT]||list[0];
-  let h=`<h1 class="viewtitle">Mi mes en colores</h1>${chipsHTML(mesT,'mesT',list)}<div class="period"><button class="nav" data-act="mprev" aria-label="Mes anterior">‹</button><strong>${monthName(mesM)} ${mesY}</strong><button class="nav" data-act="mnext" aria-label="Mes siguiente">›</button></div>`;
-  if(!t){view.innerHTML=h+'<div class="empty">Activa algún tracker para ver el mes.</div>';return}
-  const days=daysIn(mesY,mesM),keys=[];
-  for(let d=1;d<=days;d++)keys.push(`${mesY}-${pad(mesM+1)}-${pad(d)}`);
+  const list=TRACKERS.filter(t=>isOn(t)&&(CHARTABLE(t)));
+  if(!list.find(t=>t.id===mesT))mesT=(list[0]||{}).id;
+  const t=byId[mesT];
+  const prevScroll=document.querySelector('.chips')?.scrollLeft||0;
+  let h=`<h1 class="viewtitle">Mi mes</h1>${chipsHTML(mesT,'mesT',list)}<div class="period"><button class="nav" data-act="mprev" aria-label="Mes anterior">‹</button><strong>${monthName(mesM)} ${mesY}</strong><button class="nav" data-act="mnext" aria-label="Mes siguiente">›</button></div>`;
+  if(!t){view.innerHTML=h+'<div class="empty">Activa algún tracker para ver tu mes.</div>';return}
   if(t.type==='doodle'){
-    h+='<div class="ygrid" style="grid-template-columns:repeat(7,1fr);max-width:420px">';
-    for(let d=1;d<=days;d++){
-      const k=keys[d-1],src=getV(k,'doodle');
-      h+=`<button class="yc${src?' on':''}" data-act="goto" data-d="${k}" style="${src?`background-image:url(${src});background-size:cover`:''}" aria-label="${d}"></button>`;
-    }
+    const pre=`${mesY}-${pad(mesM+1)}`;
+    ensureDoodles(pre).then(n=>{if(n&&location.hash==='#mes'&&mesT==='doodle')renderMes()});
+    h+='<div class="dgrid">'+monthKeys(mesY,mesM).map((k,i)=>{const v=getV(k,'doodle');return `<button class="dcell${v?'':' blank'}" data-act="goto" data-d="${k}"><span class="c" style="${v?`background-image:url(${v})`:''}"></span>${i+1}</button>`}).join('')+'</div>';
+  }else if(t.type==='fields'||t.type==='text'){
+    const keys=monthKeys(mesY,mesM);
+    h+='<div class="summary-list">';
+    keys.forEach(k=>{
+      const v=getV(k,t.id);
+      if(!filled(v))return;
+      const d=fromKey(k).getDate();
+      if(t.type==='text')h+=`<div class="sum-item"><b>${d}</b> ${esc(v)}</div>`;
+      else h+=`<div class="sum-item"><b>${d}</b> ${Object.entries(v).filter(([,val])=>val).map(([f,val])=>`${f}: ${esc(val)}`).join(' · ')}</div>`;
+    });
     h+='</div>';
+    if(!h.includes('sum-item'))h+='<div class="empty">No hay registros de '+esc(t.title.toLowerCase())+' este mes.</div>';
   }else{
-    const kind=chartKind(t),rings=kind==='multi'?t.opts.length:kind==='slots'?3:kind==='counter'?t.max:1;
-    const cx=200,cy=200,R=170,gap=rings>1?8:0,w=rings>1?(R-40)/rings:50;
-    let paths='';
-    for(let ri=0;ri<rings;ri++){
-      const rOut=R-ri*(w+gap),rIn=rOut-w;
-      for(let d=1;d<=31;d++){
-        const a1=(d-1)/31*Math.PI*2-Math.PI/2,a2=d/31*Math.PI*2-Math.PI/2;
-        const large=a2-a1>Math.PI?1:0;
-        const x1=cx+rOut*Math.cos(a1),y1=cy+rOut*Math.sin(a1),x2=cx+rOut*Math.cos(a2),y2=cy+rOut*Math.sin(a2);
-        const x3=cx+rIn*Math.cos(a2),y3=cy+rIn*Math.sin(a2),x4=cx+rIn*Math.cos(a1),y4=cy+rIn*Math.sin(a1);
-        const k=d<=days?keys[d-1]:null,v=k?dayVal(t,k):null;
-        let fill='transparent',cls='seg';
-        if(k&&filled(v)){
-          if(kind==='single')fill=col(t,v);
-          else if(kind==='multi')fill=v.includes(ri)?col(t,ri):'transparent';
-          else if(kind==='slots')fill=v[ri]!=null?col(t,v[ri]):'transparent';
-          else if(kind==='counter')fill=v>ri?col(t,0):'transparent';
-          if(fill!=='transparent')cls+=' on';
-        }else if(!k)cls='off';
-        paths+=`<path class="${cls}" data-act="goto" data-d="${k||''}" d="M${x1} ${y1} A${rOut} ${rOut} 0 ${large} 1 ${x2} ${y2} L${x3} ${y3} A${rIn} ${rIn} 0 ${large} 0 ${x4} ${y4} Z" fill="${fill}"/>`;
-      }
-    }
-    h+=`<div class="ringbox"><svg viewBox="0 0 400 400">${paths}<text x="200" y="205" text-anchor="middle" font-size="18" font-weight="600">${monthName(mesM)}</text></svg></div>`;
+    h+=demoBox()+`<div class="ringbox">${ringSVG(t,mesY,mesM)}</div>${legendHTML(t,monthKeys(mesY,mesM))}<p class="hint">${RING_HINT[t.type]||''}Toca un día para editarlo; toca un color para cambiarlo.</p>`;
   }
-  h+=legendHTML(t,keys)+`<p class="hint">Toca un día para ir a editarlo.</p>`;
   view.innerHTML=h;
+  const chips=document.querySelector('.chips');
+  if(chips)chips.scrollLeft=prevScroll;
 }
 
 /* =========================================================
    VISTA AÑO
    ========================================================= */
 function renderAno(){
-  const list=TRACKERS.filter(isOn),t=byId[anoT]||list[0];
-  const MI=['E','F','M','A','M','J','J','A','S','O','N','D'];
+  const list=TRACKERS.filter(t=>isOn(t)&&CHARTABLE(t));
+  if(!list.find(t=>t.id===anoT))anoT=(list[0]||{}).id;
+  const t=byId[anoT],tk=keyOf(today());
+  const prevScroll=document.querySelector('.chips')?.scrollLeft||0;
   let h=`<h1 class="viewtitle">Mi año en colores</h1>${chipsHTML(anoT,'anoT',list)}<div class="period"><button class="nav" data-act="yprev" aria-label="Año anterior">‹</button><strong>${anoY}</strong><button class="nav" data-act="ynext" aria-label="Año siguiente">›</button></div>`;
   if(!t){view.innerHTML=h+'<div class="empty">Activa algún tracker para ver tu año.</div>';return}
-  h+=demoBox()+'<div class="ygrid"><span></span>'+MI.map(x=>`<span class="h">${x}</span>`).join('');
-  const keys=[];
-  for(let d=1;d<=31;d++){
-    h+=`<span class="n">${d}</span>`;
+  if(t.type==='fields'||t.type==='text'||t.type==='doodle'){
+    h+='<div class="summary-list year">';
     for(let m=0;m<12;m++){
-      if(d>daysIn(anoY,m)){h+='<span class="yc off"></span>';continue}
-      const k=`${anoY}-${pad(m+1)}-${pad(d)}`;keys.push(k);
-      const f=cellFill(t,dayVal(t,k));
-      h+=`<button class="yc${f?' on':''}${k===keyOf(cur)?' today':''}" data-act="goto" data-d="${k}" style="${f?`--bg:${f}`:''}" aria-label="${d} de ${monthName(m).toLowerCase()}"></button>`;
+      const keys=monthKeys(anoY,m);
+      const items=keys.map(k=>{const v=getV(k,t.id);return filled(v)?{d:fromKey(k).getDate(),v}:null}).filter(Boolean);
+      if(!items.length)continue;
+      h+=`<div class="month-sum"><b>${monthName(m)}</b>`;
+      items.forEach(it=>{
+        if(t.type==='text')h+=`<div>${it.d}: ${esc(it.v)}</div>`;
+        else if(t.type==='fields')h+=`<div>${it.d}: ${Object.entries(it.v).filter(([,val])=>val).map(([f,val])=>`${f}: ${esc(val)}`).join(' · ')}</div>`;
+        else h+=`<div>${it.d}: doodle</div>`;
+      });
+      h+='</div>';
     }
+    h+='</div>';
+    if(!h.includes('month-sum'))h+='<div class="empty">No hay registros de '+esc(t.title.toLowerCase())+' este año.</div>';
+  }else{
+    h+=demoBox()+'<div class="ygrid"><span></span>'+MI.map(x=>`<span class="h">${x}</span>`).join('');
+    const keys=[];
+    for(let d=1;d<=31;d++){
+      h+=`<span class="n">${d}</span>`;
+      for(let m=0;m<12;m++){
+        if(d>daysIn(anoY,m)){h+='<span class="yc off"></span>';continue}
+        const k=`${anoY}-${pad(m+1)}-${pad(d)}`;keys.push(k);
+        const f=cellFill(t,dayVal(t,k));
+        h+=`<button class="yc${f?' on':''}${k===tk?' today':''}" data-act="goto" data-d="${k}" style="${f?`--bg:${f}`:''}" aria-label="${d} de ${monthName(m).toLowerCase()}"></button>`;
+      }
+    }
+    h+='</div>'+legendHTML(t,keys)+`<p class="hint">${t.type==='slots'?'Cada círculo se divide en mañana, tarde y noche. ':''}Toca un círculo para ir a ese día.</p>`;
   }
-  h+='</div>'+legendHTML(t,keys)+`<p class="hint">${t.type==='slots'?'Cada círculo se divide en mañana, tarde y noche. ':''}Toca un círculo para ir a ese día.</p>`;
   view.innerHTML=h;
+  const chips=document.querySelector('.chips');
+  if(chips)chips.scrollLeft=prevScroll;
 }
 
 /* =========================================================
