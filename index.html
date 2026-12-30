@@ -26,7 +26,7 @@
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
 body{font-family:var(--sans);font-size:15px;line-height:20px;font-weight:500;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;appearance:none;-webkit-appearance:none;background:transparent;border:0;padding:0;margin:0}
 a{color:inherit;text-decoration:none}
 .icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 .icon.lg{width:24px;height:24px}
@@ -85,7 +85,7 @@ body.full .tabbar{position:absolute}
 .sec-label .soft{font-weight:500;color:var(--ink-soft);font-size:12px}
 .gcards{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
 .gcard{min-height:112px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--g) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--g) 28%,var(--surface));display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
-.gcard::after{content:"";position:absolute;right:-28px;top:-28px;width:96px;height:96px;border-radius:50%;background:color-mix(in srgb,var(--g) 10%,transparent)}
+.gcard::after{content:"";position:absolute;right:-28px;top:-28px;width:96px;height:96px;border-radius:50%;background:color-mix(in srgb,var(--g) 6%,transparent)}
 .gc-top{display:flex;align-items:center;justify-content:space-between}
 .gicon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--g) 18%,var(--surface));color:var(--g);flex:none}
 .gicon.sm{width:32px;height:32px;border-radius:10px}
@@ -105,10 +105,11 @@ body.full .tabbar{position:absolute}
 .gcard.wide .marks{grid-column:3;grid-row:2;justify-content:flex-end;align-self:start}
 
 /* sección */
-.secbar{position:sticky;top:0;z-index:5;height:56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 8px 0 4px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.back{display:inline-flex;align-items:center;min-height:44px;padding-right:8px;color:var(--accent);font-weight:600;font-size:14px;justify-self:start}
-.sb-title{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:700;white-space:nowrap}
-.sb-n{justify-self:end;display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:var(--ink-soft);padding-right:8px;font-variant-numeric:tabular-nums}
+.secbar{position:sticky;top:0;z-index:5;height:56px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 12px 0 8px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 4px 0 2px;border:0;background:transparent;color:var(--accent);font-weight:600;font-size:14px;justify-self:start}
+.sb-title{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;font-size:16px;font-weight:700;white-space:nowrap}
+.sb-title span:last-child{overflow:hidden;text-overflow:ellipsis}
+.sb-n{justify-self:end;display:inline-flex;align-items:center;gap:4px;flex:none;font-size:14px;font-weight:700;color:var(--ink-soft);padding-right:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .trks{display:flex;flex-direction:column;gap:12px;padding:12px 16px 0}
 .trk{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .trk h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:16px;line-height:22px;font-weight:600;flex-wrap:wrap}
@@ -209,6 +210,8 @@ body.full .tabbar{position:absolute}
 .legtop{margin:16px 16px 0;display:flex;flex-direction:column;gap:8px}
 .legchips{display:flex;flex-wrap:wrap;gap:8px}
 .lgc{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lgc .sw,.lgc .swatch{width:14px;height:14px;flex:none;position:relative;overflow:hidden}
+.lgc .swatch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
 .lgc b{font-weight:600;color:var(--ink-soft)}
 .lgc .sw.sw-norecord{background:var(--surface)}
 .ybox{margin:14px 16px 0;padding:12px 10px 12px 6px}
@@ -216,7 +219,7 @@ body.full .tabbar{position:absolute}
 .ygrid .h{font-size:12px;line-height:16px;font-weight:700;color:var(--ink-soft);padding-bottom:4px}
 .ygrid .h.cur{color:var(--accent)}
 .ygrid .n{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums;justify-self:end;padding-right:4px}
-.yc{width:24px;height:24px;border-radius:50%;border:1px solid var(--ink-soft);background:var(--surface);display:block}
+.yc{width:24px;height:24px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink-soft) 34%,var(--surface));background:var(--surface);display:block}
 .yc.on{background:var(--c);border-color:var(--mo,transparent)}
 .yc.off{visibility:hidden}
 .yc.fut{opacity:.4}
@@ -575,6 +578,8 @@ function fromKey(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1
 function prevKey(k){const d=fromKey(k);d.setDate(d.getDate()-1);return keyOf(d)}
 function daysIn(y,m){return new Date(y,m+1,0).getDate()}
 function monthName(m){return ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][m]}
+function weekdayName(d){const s=d.toLocaleDateString('es',{weekday:'long'});return s.charAt(0).toUpperCase()+s.slice(1)}
+function labelWidth(text,font){const c=labelWidth.c||(labelWidth.c=document.createElement('canvas'));const ctx=c.getContext('2d');ctx.font=font;return ctx.measureText(text).width}
 function monthShort(m){return ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][m]}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(n){return (Math.round(n*10)/10).toString().replace('.',',')}
@@ -789,7 +794,7 @@ function progressHTML(){
   return `<div class="prow"><span class="pnum"><b>${n}</b> de ${tot}</span><div class="progress" role="progressbar" aria-valuenow="${n}" aria-valuemax="${tot}"><i style="width:${w}%"></i></div><button class="hoybtn" data-act="today">Hoy</button></div>`;
 }
 function dateHead(){
-  return `<div class="daterow"><button class="navb" data-act="prev" aria-label="Día anterior">${ic('chevron-left')}</button><div class="dblock"><h1 class="fecha">${cur.getDate()} de ${monthName(cur.getMonth()).toLowerCase()}</h1><p class="wdname">${cur.toLocaleDateString('es',{weekday:'long'})}</p></div><button class="navb" data-act="next" aria-label="Día siguiente">${ic('chevron-right')}</button></div>`;
+  return `<div class="daterow"><button class="navb" data-act="prev" aria-label="Día anterior">${ic('chevron-left')}</button><div class="dblock"><h1 class="fecha">${cur.getDate()} de ${monthName(cur.getMonth()).toLowerCase()}</h1><p class="wdname">${weekdayName(cur)}</p></div><button class="navb" data-act="next" aria-label="Día siguiente">${ic('chevron-right')}</button></div>`;
 }
 function sectionBar(gid){
   const g=GROUPS.find(x=>x.id===gid),[n,tot]=groupProgress(gid,keyOf(cur));
@@ -813,7 +818,7 @@ function renderHoy(group){
     if(!vis.find(g=>g.id===deskGroup))deskGroup=vis[0].id;
     if(group&&vis.find(g=>g.id===group))deskGroup=group;
     const g=GROUPS.find(x=>x.id===deskGroup),[n,tot]=groupProgress(deskGroup,keyOf(cur));
-    view.innerHTML=`<div class="screen desk"><header class="dhead"><div class="dh-date"><button class="navb" data-act="prev" aria-label="Día anterior">${ic('chevron-left')}</button><div><h1 class="fecha">${cur.getDate()} de ${monthName(cur.getMonth()).toLowerCase()}</h1><p class="wdname">${cur.toLocaleDateString('es',{weekday:'long'})}</p></div><button class="navb" data-act="next" aria-label="Día siguiente">${ic('chevron-right')}</button></div><div class="dh-prog">${progressHTML()}</div><div class="dh-week">${weekHTML()}</div></header><div class="board"><div class="gcol">${vis.map(x=>gcard(x.id,x.id===deskGroup,true)).join('')}</div><div class="gcontent g-${deskGroup}"><div class="gc-head"><span class="gicon">${ic(g.icon,'lg')}</span><h2>${g.name}</h2><span class="sb-n">${n}/${tot}</span></div><div class="trks">${trackersHTML(deskGroup)}</div></div></div></div>`;
+    view.innerHTML=`<div class="screen desk"><header class="dhead"><div class="dh-date"><button class="navb" data-act="prev" aria-label="Día anterior">${ic('chevron-left')}</button><div><h1 class="fecha">${cur.getDate()} de ${monthName(cur.getMonth()).toLowerCase()}</h1><p class="wdname">${weekdayName(cur)}</p></div><button class="navb" data-act="next" aria-label="Día siguiente">${ic('chevron-right')}</button></div><div class="dh-prog">${progressHTML()}</div><div class="dh-week">${weekHTML()}</div></header><div class="board"><div class="gcol">${vis.map(x=>gcard(x.id,x.id===deskGroup,true)).join('')}</div><div class="gcontent g-${deskGroup}"><div class="gc-head"><span class="gicon">${ic(g.icon,'lg')}</span><h2>${g.name}</h2><span class="sb-n">${n}/${tot}</span></div><div class="trks">${trackersHTML(deskGroup)}</div></div></div></div>`;
   }else if(group&&vis.find(g=>g.id===group)){
     view.innerHTML=`<div class="screen">${sectionBar(group)}<div class="trks g-${group}">${trackersHTML(group)}</div>${sectionNav(group)}</div>`;
   }else{
@@ -943,7 +948,8 @@ function sector(cx,cy,r0,r1,a0,a1){
 function ringSVG(t,y,m){
   const k=chartKind(t),n=daysIn(y,m),C=200,R=158,tk=keyOf(today());
   const rings=k==='single'?1:k==='multi'?t.opts.length:k==='slots'?3:(t.max||1);
-  const r0=k==='single'?92:62,gap=Math.PI/7,st=-Math.PI/2,a=(2*Math.PI-gap)/31,band=(R-r0)/rings;
+  const need=Math.ceil(labelWidth(monthName(m),'700 26px "Plus Jakarta Sans", sans-serif')/2)+14;
+  const r0=Math.min(R-rings*8,Math.max(k==='single'?96:88,need)),gap=Math.PI/7,st=-Math.PI/2,a=(2*Math.PI-gap)/31,band=(R-r0)/rings;
   let s=`<svg class="ring" viewBox="0 0 400 400" role="img" aria-label="${esc(t.title)} en ${monthName(m)}">`;
   for(let d=1;d<=31;d++){
     const a0=st+(d-1)*a,a1=a0+a,ok=d<=n,dk=`${y}-${pad(m+1)}-${pad(d)}`,v=ok?dayVal(t,dk):undefined;
@@ -967,17 +973,15 @@ function ringSVG(t,y,m){
 }
 function viewHead(title,icon,kicker){return `<header class="vhead"><p class="vk">${esc(kicker)}</p><h1 class="vtitle">${ic(icon,'lg')}<span>${esc(title)}</span></h1></header>`}
 function periodNav(label,prev,next){return `<div class="period"><button class="navb" data-act="${prev}" aria-label="Anterior">${ic('chevron-left')}</button><strong>${esc(label)}</strong><button class="navb" data-act="${next}" aria-label="Siguiente">${ic('chevron-right')}</button></div>`}
-function comidaItem(k,v){
+function drinkItem(k,v){
   const d=fromKey(k);
-  const drinks=v&&v.Bebidas&&String(v.Bebidas).trim();
-  const rest=Object.entries(v||{}).filter(([f,val])=>f!=='Bebidas'&&val).map(([f,val])=>`${esc(f)}: ${esc(val)}`).join(' · ');
-  return `<button class="sum-item" data-act="goto" data-d="${k}"><b>${d.getDate()} de ${monthName(d.getMonth()).toLowerCase()}</b>${drinks?`<span class="drink">Bebidas: ${esc(drinks)}</span>`:'<span class="muted">Sin bebidas anotadas</span>'}${rest?`<span class="muted">${rest}</span>`:''}</button>`;
+  return `<button class="sum-item" data-act="goto" data-d="${k}"><b>${d.getDate()} de ${monthName(d.getMonth()).toLowerCase()}</b><span class="drink">${esc(v.Bebidas)}</span></button>`;
 }
 function textList(t,keys){
   let items='';
   keys.forEach(k=>{
     const v=getV(k,t.id);if(!filled(v))return;
-    if(t.id==='comidas')items+=comidaItem(k,v);
+    if(t.id==='comidas')items+=drinkItem(k,v);
     else if(t.type==='text')items+=`<button class="sum-item" data-act="goto" data-d="${k}"><b>${fromKey(k).getDate()}</b> ${esc(v)}</button>`;
     else if(t.type==='doodle')items+=`<button class="sum-item" data-act="goto" data-d="${k}"><b>${fromKey(k).getDate()}</b> Doodle guardado</button>`;
   });
@@ -1027,8 +1031,7 @@ function renderMes(){
       const items=textList(t,keys);
       if(t.id==='comidas'){
         const drinks=keys.filter(k=>{const v=getV(k,'comidas');return v&&v.Bebidas&&String(v.Bebidas).trim()});
-        h+=drinks.length?`<h3 class="legtitle">Bebidas anotadas</h3><div class="summary-list">${drinks.map(k=>comidaItem(k,getV(k,'comidas'))).join('')}</div>`:'<div class="empty">No hay bebidas anotadas este mes. Toca un día para escribirlas en Comidas.</div>';
-        if(items)h+=`<h3 class="legtitle">Comidas del mes</h3><div class="summary-list">${items}</div>`;
+        h+=drinks.length?`<h3 class="legtitle">Bebidas anotadas</h3><div class="summary-list">${drinks.map(k=>drinkItem(k,getV(k,'comidas'))).join('')}</div>`:'<div class="empty">No hay bebidas anotadas este mes. Toca un día para escribirlas en Comidas.</div>';
       }else{
         h+=items?`<div class="summary-list">${items}</div>`:`<div class="empty">No hay registros de ${esc(t.title.toLowerCase())} este mes. Toca un día para editarlo.</div>`;
       }
