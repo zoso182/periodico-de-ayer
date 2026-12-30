@@ -227,6 +227,7 @@ body.full .tabbar{position:absolute}
 
 /* análisis */
 .seg4{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 16px 0;border:1px solid var(--border);border-radius:14px;padding:3px;gap:2px;background:var(--surface-2)}
+.seg4.seg2{grid-template-columns:1fr 1fr}
 .seg4 button{min-height:44px;border:0;background:none;border-radius:11px;font-size:12px;font-weight:700;color:var(--ink-soft);padding:0 2px;line-height:16px;white-space:nowrap}
 .seg4 button.on{background:var(--accent);color:var(--on-accent)}
 .ana{margin:16px 16px 0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
@@ -569,6 +570,7 @@ const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
 const TABS=[['hoy','Hoy','notebook-pen'],['mes','Mes','calendar-days'],['ano','Año','grid-3x3'],['analisis','Análisis','chart-line'],['ajustes','Trackers','sliders-horizontal']];
 
 let state={entries:{},enabled:{},colors:{},migr:[]};
+let comidaVista='comidas';
 let sheetUrl='',cur=today(),mesY=cur.getFullYear(),mesM=cur.getMonth(),anoY=cur.getFullYear(),mesT='dia',anoT='dia',anaP='mes',migEdit=null,slotSel={},pen={c:'#1F2433',erase:false},armed=null,deskGroup='dia';
 
 const pad=n=>String(n).padStart(2,'0');
@@ -973,15 +975,42 @@ function ringSVG(t,y,m){
 }
 function viewHead(title,icon,kicker){return `<header class="vhead"><p class="vk">${esc(kicker)}</p><h1 class="vtitle">${ic(icon,'lg')}<span>${esc(title)}</span></h1></header>`}
 function periodNav(label,prev,next){return `<div class="period"><button class="navb" data-act="${prev}" aria-label="Anterior">${ic('chevron-left')}</button><strong>${esc(label)}</strong><button class="navb" data-act="${next}" aria-label="Siguiente">${ic('chevron-right')}</button></div>`}
+function hasMeal(v){return !!(v&&['Desayuno','Almuerzo','Cena','Snacks'].some(f=>v[f]&&String(v[f]).trim()))}
+function hasDrink(v){return !!(v&&v.Bebidas&&String(v.Bebidas).trim())}
+function comidaToggle(){
+  return `<div class="seg4 seg2" role="tablist" aria-label="Comidas o bebidas"><button class="${comidaVista==='comidas'?'on':''}" data-act="comidaVista" data-p="comidas" role="tab" aria-selected="${comidaVista==='comidas'}">Comidas</button><button class="${comidaVista==='bebidas'?'on':''}" data-act="comidaVista" data-p="bebidas" role="tab" aria-selected="${comidaVista==='bebidas'}">Bebidas</button></div>`;
+}
+function mealItem(k,v){
+  const d=fromKey(k);
+  const bits=['Desayuno','Almuerzo','Cena','Snacks'].filter(f=>v[f]&&String(v[f]).trim()).map(f=>`${esc(f)}: ${esc(v[f])}`).join(' · ');
+  return `<button class="sum-item" data-act="goto" data-d="${k}"><b>${d.getDate()} de ${monthName(d.getMonth()).toLowerCase()}</b><span class="drink">${bits}</span></button>`;
+}
 function drinkItem(k,v){
   const d=fromKey(k);
   return `<button class="sum-item" data-act="goto" data-d="${k}"><b>${d.getDate()} de ${monthName(d.getMonth()).toLowerCase()}</b><span class="drink">${esc(v.Bebidas)}</span></button>`;
+}
+function comidaList(keys,year){
+  const drinks=comidaVista==='bebidas';
+  const rows=keys.filter(k=>{const v=getV(k,'comidas');return drinks?hasDrink(v):hasMeal(v)});
+  if(!rows.length)return `<div class="empty">${drinks?'No hay bebidas anotadas':'No hay comidas anotadas'} en este ${year?'año':'mes'}. Toca un día para anotar.</div>`;
+  if(!year)return `<div class="summary-list">${rows.map(k=>drinks?drinkItem(k,getV(k,'comidas')):mealItem(k,getV(k,'comidas'))).join('')}</div>`;
+  let months='';
+  for(let m=0;m<12;m++){
+    const ks=rows.filter(k=>fromKey(k).getMonth()===m);
+    if(!ks.length)continue;
+    months+=`<div class="month-sum"><b>${monthName(m)}</b>${ks.map(k=>{
+      const v=getV(k,'comidas'),d=fromKey(k).getDate();
+      const text=drinks?esc(v.Bebidas):['Desayuno','Almuerzo','Cena','Snacks'].filter(f=>v[f]&&String(v[f]).trim()).map(f=>`${esc(f)}: ${esc(v[f])}`).join(' · ');
+      return `<button data-act="goto" data-d="${k}">${d}: ${text}</button>`;
+    }).join('')}</div>`;
+  }
+  return `<div class="summary-list year">${months}</div>`;
 }
 function textList(t,keys){
   let items='';
   keys.forEach(k=>{
     const v=getV(k,t.id);if(!filled(v))return;
-    if(t.id==='comidas')items+=drinkItem(k,v);
+    if(t.id==='comidas')items+=hasMeal(v)?mealItem(k,v):'';
     else if(t.type==='text')items+=`<button class="sum-item" data-act="goto" data-d="${k}"><b>${fromKey(k).getDate()}</b> ${esc(v)}</button>`;
     else if(t.type==='doodle')items+=`<button class="sum-item" data-act="goto" data-d="${k}"><b>${fromKey(k).getDate()}</b> Doodle guardado</button>`;
   });
@@ -1030,8 +1059,7 @@ function renderMes(){
       h+=monthGrid(t,mesY,mesM)+legendHTML(t,keys,false);
       const items=textList(t,keys);
       if(t.id==='comidas'){
-        const drinks=keys.filter(k=>{const v=getV(k,'comidas');return v&&v.Bebidas&&String(v.Bebidas).trim()});
-        h+=drinks.length?`<h3 class="legtitle">Bebidas anotadas</h3><div class="summary-list">${drinks.map(k=>drinkItem(k,getV(k,'comidas'))).join('')}</div>`:'<div class="empty">No hay bebidas anotadas este mes. Toca un día para escribirlas en Comidas.</div>';
+        h+=comidaToggle()+comidaList(keys,false);
       }else{
         h+=items?`<div class="summary-list">${items}</div>`:`<div class="empty">No hay registros de ${esc(t.title.toLowerCase())} este mes. Toca un día para editarlo.</div>`;
       }
@@ -1059,13 +1087,7 @@ function renderAno(){
     const grid=yearGrid(t,anoY);
     h+=legendHTML(t,grid.keys,true)+grid.html;
     if(t.id==='comidas'){
-      let drinks='';
-      for(let m=0;m<12;m++){
-        const ks=monthKeys(anoY,m).filter(k=>{const v=getV(k,'comidas');return v&&v.Bebidas&&String(v.Bebidas).trim()});
-        if(!ks.length)continue;
-        drinks+=`<div class="month-sum"><b>${monthName(m)}</b>${ks.map(k=>`<button data-act="goto" data-d="${k}">${fromKey(k).getDate()}: ${esc(getV(k,'comidas').Bebidas)}</button>`).join('')}</div>`;
-      }
-      h+=drinks?`<h3 class="legtitle">Bebidas del año</h3><div class="summary-list year">${drinks}</div>`:'<div class="empty">No hay bebidas anotadas este año.</div>';
+      h+=comidaToggle()+comidaList(grid.keys,true);
     }else if(t.type==='fields'||t.type==='text'||t.type==='doodle'){
       let months='';
       for(let m=0;m<12;m++){
@@ -1274,6 +1296,7 @@ view.addEventListener('click',ev=>{
   else if(a==='migCancel'){migEdit=null;refreshSection('migrana')}
   else if(a==='migDel'){if(armed!=='mig'){armed='mig';refreshSection('migrana');return}
     armed=null;state.migr=state.migr.filter(x=>x.id!==migEdit.id);removeMig(migEdit.id);migEdit=null;refreshSection('migrana');toast('Migraña borrada')}
+  else if(a==='comidaVista'){comidaVista=b.dataset.p;if(location.hash.slice(1).startsWith('ano'))renderAno();else renderMes()}
   else if(a==='mesT'){mesT=b.dataset.t;renderMes()}
   else if(a==='anoT'){anoT=b.dataset.t;renderAno()}
   else if(a==='anaP'){anaP=b.dataset.p;renderAna()}

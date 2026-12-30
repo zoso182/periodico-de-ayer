@@ -1,4 +1,4 @@
-const CACHE = 'periodico-v7';
+const CACHE = 'periodico-v8';
 const FILES = ['./', './index.html', './manifest.json', './sw.js'];
 
 self.addEventListener('install', e => {
