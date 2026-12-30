@@ -1,5 +1,5 @@
-const CACHE = 'periodico-v5';
-const FILES = ['.', 'index.html', 'manifest.json', 'sw.js'];
+const CACHE = 'periodico-v6';
+const FILES = ['./', './index.html', './manifest.json', './sw.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -16,13 +16,19 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  if (e.request.url.includes('index.html') || e.request.mode === 'navigate') {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  if (req.mode === 'navigate' || req.url.includes('index.html')) {
     e.respondWith(
-      fetch(e.request).catch(() => caches.match(e.request) || caches.match('./'))
+      fetch(req).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(()=>{});
+        return res;
+      }).catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
     );
     return;
   }
   e.respondWith(
-    caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match('./')))
+    caches.match(req).then(r => r || fetch(req).catch(() => caches.match('./index.html')))
   );
 });
