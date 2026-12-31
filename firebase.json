@@ -14,12 +14,19 @@
       "firebase.json",
       ".firebaserc",
       "**/.*",
+      ".git",
+      ".git/**",
+      "**/.git/**",
       "**/node_modules/**",
       "firebase/**",
       "docs/**",
       ".github/**",
       "README.md",
-      "web-config.json"
+      "web-config.json",
+      "firebase-debug.log",
+      "**/firebase-debug.log",
+      "package.json",
+      "package-lock.json"
     ],
     "headers": [
       {
