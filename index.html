@@ -454,6 +454,14 @@ body.is-desk,body.is-mobile{display:block}
 .acct-note{margin-top:12px;padding:12px 14px;background:var(--surface-2);border-left:3px solid var(--accent);border-radius:4px 12px 12px 4px;font-size:14px;line-height:20px}
 .acct-note p{margin:0}
 .acct-note p+p{margin-top:8px}
+.moved-notice{margin:12px 16px 0;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px 16px 16px 4px}
+.moved-notice h2{margin:6px 0 0;font-size:20px;line-height:26px}
+.moved-notice p{margin:8px 0 0;font-size:14px;line-height:20px;color:var(--ink-soft)}
+.moved-notice .btnrow{margin-top:12px}
+a.btn{text-decoration:none}
+@media (min-width:1024px){
+  .moved-notice{margin:16px 28px 0;max-width:1120px}
+}
 .acct-link{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .auth-err{margin:12px 0 0;color:var(--danger);font-size:14px;line-height:20px}
 .dhead{position:relative}
@@ -532,6 +540,7 @@ body.is-desk,body.is-mobile{display:block}
 <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
 <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
 </svg>
+<div id="movedNotice" class="moved-notice" hidden></div>
 <div id="shell">
   <aside id="side" class="side"></aside>
   <div class="deskmain">
@@ -1433,6 +1442,10 @@ document.addEventListener('submit',ev=>{
   if(ev.target.id==='authForm'){ev.preventDefault();doEmail()}
   if(ev.target.id==='linkForm'){ev.preventDefault();doLinkPass()}
 });
+document.getElementById('movedNotice').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act="exportMoved"]');
+  if(b)exportData();
+});
 
 
 /* =========================================================
@@ -1441,6 +1454,7 @@ document.addEventListener('submit',ev=>{
    ========================================================= */
 const FB_VER='13.5.1';
 const FB_BASE='https://www.gstatic.com/firebasejs/'+FB_VER+'/';
+const NEW_APP_URL='https://periodico-de-ayer-18c8.web.app/';
 const FB_CONFIG={
   apiKey:'AIzaSyAmoqotez-zKmqKuA5rj5oV3TWxs4nLpBg',
   authDomain:'periodico-de-ayer-18c8.firebaseapp.com',
@@ -1476,13 +1490,30 @@ function isLocalHost(){return location.hostname==='localhost'||location.hostname
 function qs(){return new URLSearchParams(location.search)}
 function useEmulator(){return isLocalHost()&&qs().has('emulator')}
 function useMock(){return isLocalHost()&&qs().has('syncMock')}
+function isFirebaseHosted(){
+  const h=location.hostname;
+  return /\.web\.app$/i.test(h)||/\.firebaseapp\.com$/i.test(h);
+}
+function isGithubPages(){
+  if(/(^|\.)github\.io$/i.test(location.hostname))return true;
+  return isLocalHost()&&qs().has('asGithub');
+}
+function resolveAuthDomain(){
+  if(isFirebaseHosted())return location.hostname;
+  return FB_CONFIG.authDomain;
+}
 function isIOS(){
   return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 }
 function isStandalone(){
   return window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
 }
-function googleUnreliable(){return isIOS()&&isStandalone()}
+function useGoogleRedirect(){
+  return isIOS()||isStandalone()||!isDesk();
+}
+function googleUnreliable(){
+  return isGithubPages()&&isIOS()&&isStandalone();
+}
 function hasPasswordProvider(user){
   return !!(user&&user.providerData&&user.providerData.some(p=>p.providerId==='password'));
 }
@@ -1590,7 +1621,7 @@ function accountCardHTML(){
     h+=`<p class="sub">${esc(lastSyncText())}</p>`;
     h+=`<p class="sub">${esc(syncLabel())}${cloud.lastError?' · '+esc(cloud.lastError):''}</p>`;
     if(hasGoogleProvider(user)&&!hasPasswordProvider(user)){
-      h+=`<div class="acct-link"><p class="lead left">Agrega una contraseña para entrar en el iPhone, en la app de la pantalla de inicio, con el mismo correo y los mismos datos.</p>
+      h+=`<div class="acct-link"><p class="lead left">Si quieres, agrega una contraseña para entrar también con correo, en el iPhone o en la computadora, con los mismos datos.</p>
         <form id="linkForm"><label class="f"><span>Contraseña</span><input id="linkPass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
         <div class="btnrow"><button class="btn" type="submit">${ic('key-round','sm')}Agregar contraseña</button></div></form></div>`;
     }else if(hasPasswordProvider(user)){
@@ -1602,9 +1633,12 @@ function accountCardHTML(){
     h+=`<p class="acct-status"><b>Sin sesión</b></p>`;
     h+=`<p class="lead left">Puedes seguir usando la app sin entrar. Si inicias sesión, tus días se copian a la nube y aparecen en tus otros dispositivos.</p>`;
     if(googleUnreliable()){
-      h+=`<div class="acct-note"><p>En la app de la pantalla de inicio del iPhone, Google no puede completar el ingreso. Entra con correo y contraseña.</p><p>Si ya usas Google en la computadora, abre la app allá, entra con Google y agrega una contraseña. Después usa ese mismo correo aquí.</p></div>`;
+      h+=`<div class="acct-note"><p>En esta dirección antigua, Google no puede completar el ingreso dentro de la app de la pantalla de inicio del iPhone. Abre la app en ${esc(NEW_APP_URL.replace(/\/$/,''))} para entrar con Google.</p><p>Mientras tanto, aquí puedes usar correo y contraseña. Si ya iniciaste sesión, tus datos de la nube ya están en la dirección nueva.</p></div>`;
     }else{
       h+=`<div class="btnrow"><button class="btn primary" data-act="google">${ic('log-in','sm')}Entrar con Google</button></div>`;
+      if(isIOS()&&isStandalone()){
+        h+=`<div class="acct-note"><p>En la app de la pantalla de inicio del iPhone también puedes entrar con Google. Te va a llevar a una página de ingreso y después vuelves aquí.</p><p>Si prefieres, usa correo y contraseña.</p></div>`;
+      }
     }
     h+=`<p class="kicker" style="margin-top:16px">${googleUnreliable()?'Correo y contraseña':'O entra con correo y contraseña'}</p>`;
     h+=`<form class="authform" id="authForm">
@@ -1922,11 +1956,12 @@ async function afterSignIn(user){
 }
 
 async function afterSignOut(){
+  const keepRedirectError=!signedUid&&!!cloud.lastError;
   signedUid=null;
   stopWatch();
   cloud.user=null;
   cloud.status='local';
-  cloud.lastError='';
+  if(!keepRedirectError)cloud.lastError='';
   refreshAccountUI();
   if(parseHash().view==='ajustes')renderAjustes();
 }
@@ -1936,7 +1971,7 @@ function fieldVal(id){const el=document.getElementById(id);return el?String(el.v
 async function doGoogle(){
   cloud.lastError='';
   if(googleUnreliable()){
-    cloud.lastError='En la app de inicio del iPhone, usa correo y contraseña.';
+    cloud.lastError='En esta dirección, dentro de la app de inicio del iPhone, usa correo y contraseña o abre la dirección nueva.';
     refreshAccountUI();return;
   }
   try{await fb.signInGoogle()}
@@ -1961,7 +1996,7 @@ async function doReset(){
 async function doLinkPass(){
   const pass=fieldVal('linkPass');
   if(!pass||pass.length<6){cloud.lastError='La contraseña necesita al menos 6 caracteres.';refreshAccountUI();return}
-  try{await fb.linkPassword(cloud.user.email,pass);toast('Contraseña agregada. Ya puedes usarla en el iPhone.');cloud.lastError='';if(auth&&auth.currentUser)cloud.user=auth.currentUser;refreshAccountUI();renderAjustes()}
+  try{await fb.linkPassword(cloud.user.email,pass);toast('Contraseña agregada. Ya puedes entrar también con correo.');cloud.lastError='';if(auth&&auth.currentUser)cloud.user=auth.currentUser;refreshAccountUI();renderAjustes()}
   catch(e){cloud.lastError=authMessage(e);refreshAccountUI();toast(cloud.lastError)}
 }
 async function doSignOut(){
@@ -2011,10 +2046,15 @@ async function loadFirebase(){
     import(FB_BASE+'firebase-auth.js'),
     import(FB_BASE+'firebase-firestore.js')
   ]);
-  const app=appMod.initializeApp(FB_CONFIG);
+  const app=appMod.initializeApp({...FB_CONFIG,authDomain:resolveAuthDomain()});
   auth=authMod.getAuth(app);
   await authMod.setPersistence(auth, authMod.browserLocalPersistence);
   auth.languageCode='es';
+  try{
+    await authMod.getRedirectResult(auth);
+  }catch(e){
+    cloud.lastError=authMessage(e);
+  }
   try{
     db=fsMod.initializeFirestore(app,{localCache:fsMod.persistentLocalCache({tabManager:fsMod.persistentMultipleTabManager()})});
   }catch(e){
@@ -2028,7 +2068,16 @@ async function loadFirebase(){
   googleProvider.setCustomParameters({prompt:'select_account'});
   fb={
     onAuth(cb){authMod.onAuthStateChanged(auth,cb)},
-    signInGoogle(){return authMod.signInWithPopup(auth,googleProvider)},
+    async signInGoogle(){
+      if(useGoogleRedirect())return authMod.signInWithRedirect(auth,googleProvider);
+      try{return await authMod.signInWithPopup(auth,googleProvider)}
+      catch(e){
+        if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'||e.code==='auth/cancelled-popup-request')){
+          return authMod.signInWithRedirect(auth,googleProvider);
+        }
+        throw e;
+      }
+    },
     signInEmail(email,pass){return authMod.signInWithEmailAndPassword(auth,email,pass)},
     createEmail(email,pass){return authMod.createUserWithEmailAndPassword(auth,email,pass)},
     resetPassword(email){return authMod.sendPasswordResetEmail(auth,email)},
@@ -2083,7 +2132,21 @@ async function initCloud(){
 
 window.addEventListener('online',()=>{if(cloud.user)flushSync().catch(()=>{})});
 window.addEventListener('offline',()=>{if(cloud.user){cloud.status='offline';refreshAccountUI()}});
-window.PeriodicoSync={mergeDay,cloudEmpty,dayPayload,googleUnreliable,authMessage,DAY_DOC_LIMIT};
+window.PeriodicoSync={mergeDay,cloudEmpty,dayPayload,googleUnreliable,authMessage,DAY_DOC_LIMIT,isGithubPages,isFirebaseHosted,resolveAuthDomain,useGoogleRedirect,NEW_APP_URL};
+
+function movedNoticeHTML(){
+  return `<p class="kicker">Aviso</p><h2>La app se mudó</h2>
+    <p>Esta dirección de GitHub Pages ya no es la principal. Cada sitio guarda sus datos por separado, así que si tienes días aquí, expórtalos y después ábrelos en la nueva dirección.</p>
+    <p>Si ya iniciaste sesión, esos datos ya están en la nube.</p>
+    <div class="btnrow"><a class="btn primary" href="${NEW_APP_URL}">Ir a la nueva dirección</a><button class="btn" type="button" data-act="exportMoved">${ic('download','sm')}Exportar datos</button></div>`;
+}
+function showMovedNotice(){
+  const el=document.getElementById('movedNotice');
+  if(!el)return;
+  if(!isGithubPages()){el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;
+  el.innerHTML=movedNoticeHTML();
+}
 
 async function boot(){
   if(GAS){
@@ -2103,6 +2166,7 @@ async function boot(){
     for(const e of Object.values(state.entries))for(const t of TRACKERS)if(t.type==='slots'&&typeof e[t.id]==='number')e[t.id]=[e[t.id],e[t.id],e[t.id]];
   }
   if(!location.hash)location.hash='hoy';
+  showMovedNotice();
   render();
   initCloud();
 }

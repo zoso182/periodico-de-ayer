@@ -1,8 +1,19 @@
-const CACHE = 'periodico-v9';
+const CACHE = 'periodico-v10';
 const FILES = ['./', './index.html', './manifest.json', './sw.js'];
 
 function isFirebaseTraffic(url){
   return /googleapis\.com|firebaseapp\.com|firebaseio\.com|firebase\.google\.com|gstatic\.com\/firebasejs|accounts\.google\.com|google\.com\/identitytoolkit|securetoken\.google\.com/.test(url);
+}
+
+function isFirebaseReservedPath(url){
+  try{
+    const path = new URL(url, self.location.href).pathname;
+    return path === '/__/auth' || path.startsWith('/__/auth/')
+      || path === '/__/firebase' || path.startsWith('/__/firebase/')
+      || path.startsWith('/__/');
+  }catch(e){
+    return /\/__\/(auth|firebase)(\/|$)/.test(url);
+  }
 }
 
 self.addEventListener('install', e => {
@@ -23,7 +34,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = req.url;
-  if (isFirebaseTraffic(url)) return;
+  if (isFirebaseTraffic(url) || isFirebaseReservedPath(url)) return;
   if (req.mode === 'navigate' || url.includes('index.html')) {
     e.respondWith(
       fetch(req).then(res => {
