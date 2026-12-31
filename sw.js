@@ -1,5 +1,9 @@
-const CACHE = 'periodico-v8';
+const CACHE = 'periodico-v9';
 const FILES = ['./', './index.html', './manifest.json', './sw.js'];
+
+function isFirebaseTraffic(url){
+  return /googleapis\.com|firebaseapp\.com|firebaseio\.com|firebase\.google\.com|gstatic\.com\/firebasejs|accounts\.google\.com|google\.com\/identitytoolkit|securetoken\.google\.com/.test(url);
+}
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -18,7 +22,9 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  if (req.mode === 'navigate' || req.url.includes('index.html')) {
+  const url = req.url;
+  if (isFirebaseTraffic(url)) return;
+  if (req.mode === 'navigate' || url.includes('index.html')) {
     e.respondWith(
       fetch(req).then(res => {
         const copy = res.clone();
@@ -29,6 +35,12 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(
-    caches.match(req).then(r => r || fetch(req).catch(() => caches.match('./index.html')))
+    caches.match(req).then(r => r || fetch(req).then(res => {
+      if (res && res.ok && new URL(url).origin === self.location.origin) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(req, copy)).catch(()=>{});
+      }
+      return res;
+    }).catch(() => caches.match('./index.html')))
   );
 });
