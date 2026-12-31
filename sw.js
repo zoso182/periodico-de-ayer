@@ -1,4 +1,4 @@
-const CACHE = 'periodico-v10';
+const CACHE = 'periodico-v11';
 const FILES = ['./', './index.html', './manifest.json', './sw.js'];
 
 function isFirebaseTraffic(url){
@@ -34,7 +34,21 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = req.url;
-  if (isFirebaseTraffic(url) || isFirebaseReservedPath(url)) return;
+  if (isFirebaseReservedPath(url)) return;
+  if (isFirebaseTraffic(url)) {
+    if (/gstatic\.com\/firebasejs/.test(url)) {
+      e.respondWith(
+        caches.match(req).then(cached => cached || fetch(req).then(res => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put(req, copy)).catch(()=>{});
+          }
+          return res;
+        }).catch(() => caches.match(req)))
+      );
+    }
+    return;
+  }
   if (req.mode === 'navigate' || url.includes('index.html')) {
     e.respondWith(
       fetch(req).then(res => {

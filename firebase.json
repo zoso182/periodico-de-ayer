@@ -9,6 +9,7 @@
     "ui": { "enabled": false }
   },
   "hosting": {
+    "site": "periodico-de-ayer-18c8",
     "public": ".",
     "ignore": [
       "firebase.json",
