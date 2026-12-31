@@ -9,7 +9,7 @@ App de journaling (bullet journal) para trackear el día a día por colores.
 3. En el navegador: Compartir → Agregar a pantalla de inicio.
 4. Ábrela desde el ícono como una app normal.
 
-Los datos se guardan en el dispositivo aunque no inicies sesión. En Trackers puedes entrar con Google o con correo y contraseña para ver los mismos días en el celular y en la computadora.
+Al abrir, eliges entrar con Google o continuar solo en este dispositivo. Si marcas «Recordar mi decisión», la app no vuelve a preguntar. Los datos se guardan en el dispositivo aunque no inicies sesión. En Trackers puedes entrar, cambiar de cuenta, cerrar sesión u olvidar esa decisión.
 
 En la dirección nueva, Google funciona también en la app de la pantalla de inicio del iPhone. El correo y la contraseña siguen disponibles. Si ya tienes una cuenta de Google, puedes agregarle una contraseña para entrar de las dos formas.
 

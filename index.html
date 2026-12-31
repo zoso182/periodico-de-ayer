@@ -474,9 +474,34 @@ a.btn{text-decoration:none}
   .gcontent .trks.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 }
 
+body.boot-wait #shell,body.boot-wait .tabbar,body.boot-wait #movedNotice,
+body.gate-open #shell,body.gate-open .tabbar,body.gate-open #movedNotice{display:none}
+.boot-screen,.start-gate{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.boot-screen[hidden],.start-gate[hidden]{display:none!important}
+.boot-card,.start-card{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px 22px 24px}
+.boot-card{text-align:center}
+.boot-card .logo,.start-brand .logo{width:56px;height:56px;border-radius:16px;margin:0 auto}
+.start-brand{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.start-brand h1{margin:0;font-size:26px;line-height:32px;font-weight:800;letter-spacing:-.02em}
+.start-card .lead{margin:10px 0 0;text-align:center}
+.start-actions{display:grid;gap:10px;margin-top:22px}
+.start-actions .btn{width:100%;min-height:48px}
+.start-check{display:flex;align-items:flex-start;gap:10px;margin-top:16px;min-height:44px;color:var(--ink);font-size:14px;line-height:20px;font-weight:600;cursor:pointer}
+.start-check input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex:none}
+.start-email{margin-top:6px;text-align:center}
+.start-email .linkish{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 4px;color:var(--accent);font-weight:600;font-size:14px}
+.start-email .authform{text-align:left;margin-top:4px}
+.start-email .authform .f{grid-template-columns:96px 1fr}
+.boot-spin{width:28px;height:28px;border-radius:50%;border:2px solid var(--surface-3);border-top-color:var(--accent);margin:18px auto 0;animation:bootspin .8s linear infinite}
+@keyframes bootspin{to{transform:rotate(360deg)}}
+@media (min-width:1024px){
+  .boot-card,.start-card{padding:36px 32px 28px}
+  .start-brand h1{font-size:28px;line-height:34px}
+}
+
 </style>
 </head>
-<body class="is-mobile">
+<body class="is-mobile boot-wait">
 <!-- Lucide, ISC -->
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
 <symbol id="i-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></symbol>
@@ -539,7 +564,18 @@ a.btn{text-decoration:none}
 <symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
 <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
 <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
+<symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
 </svg>
+<div id="bootScreen" class="boot-screen" role="status" aria-live="polite">
+  <div class="boot-card">
+    <span class="logo" aria-hidden="true"><svg class="icon lg"><use href="#i-notebook-pen"/></svg></span>
+    <p class="kicker" style="margin-top:16px">Periódico de Ayer</p>
+    <p class="lead left" data-boot-msg style="text-align:center;margin:8px 0 0">Abriendo tu diario…</p>
+    <div class="boot-spin" aria-hidden="true"></div>
+  </div>
+</div>
+<div id="startGate" class="start-gate" hidden></div>
 <div id="movedNotice" class="moved-notice" hidden></div>
 <div id="shell">
   <aside id="side" class="side"></aside>
@@ -1352,6 +1388,8 @@ view.addEventListener('click',ev=>{
   else if(a==='resetPass')doReset();
   else if(a==='linkPass')doLinkPass();
   else if(a==='signOut')doSignOut();
+  else if(a==='switchAccount')doSwitchAccount();
+  else if(a==='forgetDecision')forgetDecision();
   else if(a==='syncNow')flushSync();
 });
 view.addEventListener('input',ev=>{
@@ -1387,6 +1425,7 @@ function tabsHTML(active){
   return TABS.map(([k,l,i])=>`<a class="tab${k===active?' on':''}" href="#${k}" data-v="${k}"><span class="ti">${ic(i,'lg')}</span><span>${l}</span></a>`).join('');
 }
 function render(){
+  if(gatePhase!=='app')return;
   const {view:v,group}=parseHash();
   document.body.classList.toggle('is-desk',isDesk());
   document.body.classList.toggle('is-mobile',!isDesk());
@@ -1440,11 +1479,26 @@ document.addEventListener('change',ev=>{
 });
 document.addEventListener('submit',ev=>{
   if(ev.target.id==='authForm'){ev.preventDefault();doEmail()}
+  if(ev.target.id==='startAuthForm'){ev.preventDefault();doEmail('start')}
   if(ev.target.id==='linkForm'){ev.preventDefault();doLinkPass()}
 });
 document.getElementById('movedNotice').addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act="exportMoved"]');
   if(b)exportData();
+});
+document.getElementById('startGate').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-gate]');
+  if(!b)return;
+  const a=b.dataset.gate;
+  if(a==='google')startGoogleFromGate();
+  else if(a==='local')continueLocal();
+  else if(a==='continue')continueSession();
+  else if(a==='emailToggle'){gateEmailOpen=true;gateRememberChecked();showStartGate()}
+  else if(a==='emailMode'){cloud.authMode=cloud.authMode==='signup'?'signin':'signup';cloud.lastError='';gateRememberChecked();showStartGate()}
+  else if(a==='resetPass')doReset('start');
+});
+document.getElementById('startGate').addEventListener('change',ev=>{
+  if(ev.target.id==='gateRemember')gateRemember=ev.target.checked;
 });
 
 
@@ -1469,8 +1523,16 @@ const DAY_DOC_LIMIT=900000;
 const SYNC_WAIT=900;
 
 let meta=loadMeta();
-let cloud={ready:false,failed:false,user:null,status:'local',lastError:'',busy:false,authMode:'signin'};
+let cloud={ready:false,failed:false,user:null,status:'local',lastError:'',busy:false,authMode:'signin',redirectUser:null};
 let fb=null, db=null, auth=null, unsubs=[], applyingRemote=false, syncTimer=null, lastPush={};
+const GKEY='periodico-start-v1';
+const GPENDING='periodico-start-pending';
+let gatePhase='boot';
+let gateRemember=false;
+let gateEmailOpen=false;
+let authWaitResolve=null;
+let authWait=new Promise(resolve=>{authWaitResolve=resolve});
+function markAuthWait(){if(authWaitResolve){authWaitResolve();authWaitResolve=null}}
 
 function loadMeta(){
   try{
@@ -1604,6 +1666,201 @@ function syncIndicatorHTML(){
   return `<a class="sync-ind${on?' on':''}" href="#ajustes" title="${esc(title)}" aria-label="${esc(syncLabel()+'. '+title)}">${ic(icon,'sm')}<span>${esc(syncLabel())}</span></a>`;
 }
 
+function loadGate(){
+  try{
+    const g=JSON.parse(localStorage.getItem(GKEY)||'null');
+    if(g&&typeof g==='object')return {remember:!!g.remember,mode:g.mode==='local'||g.mode==='account'?g.mode:''};
+  }catch(e){}
+  return {remember:false,mode:''};
+}
+function saveGate(next){
+  try{localStorage.setItem(GKEY,JSON.stringify({remember:!!next.remember,mode:next.mode||''}))}catch(e){}
+}
+function clearGate(){try{localStorage.removeItem(GKEY)}catch(e){}}
+function loadPending(){
+  try{
+    const raw=sessionStorage.getItem(GPENDING)||localStorage.getItem(GPENDING)||'null';
+    const p=JSON.parse(raw);
+    if(p&&typeof p==='object'){
+      if(p.at&&Date.now()-p.at>20*60*1000){clearPending();return null}
+      return p;
+    }
+    return null;
+  }catch(e){return null}
+}
+function savePending(p){
+  const raw=JSON.stringify(p);
+  try{sessionStorage.setItem(GPENDING,raw)}catch(e){}
+  try{localStorage.setItem(GPENDING,raw)}catch(e){}
+}
+function clearPending(){
+  try{sessionStorage.removeItem(GPENDING)}catch(e){}
+  try{localStorage.removeItem(GPENDING)}catch(e){}
+}
+function persistChoice(mode,remember){
+  if(remember)saveGate({remember:true,mode});
+  else saveGate({remember:false,mode:''});
+}
+function shortEmail(email){
+  const s=String(email||'');
+  if(!s)return 'tu cuenta';
+  if(s.length<=26)return s;
+  const at=s.indexOf('@');
+  if(at<1)return s.slice(0,23)+'…';
+  const user=s.slice(0,at), domain=s.slice(at+1);
+  const keep=Math.max(3,22-domain.length);
+  return (user.length>keep?user.slice(0,keep)+'…':user)+'@'+domain;
+}
+function gateRememberChecked(){
+  const box=document.getElementById('gateRemember');
+  if(box)gateRemember=box.checked;
+  return gateRemember;
+}
+function showBoot(msg){
+  gatePhase='boot';
+  document.body.classList.add('boot-wait');
+  document.body.classList.remove('gate-open');
+  const boot=document.getElementById('bootScreen');
+  const gate=document.getElementById('startGate');
+  if(gate){gate.hidden=true;gate.innerHTML=''}
+  if(boot){
+    boot.hidden=false;
+    const p=boot.querySelector('[data-boot-msg]');
+    if(p)p.textContent=msg||'Abriendo tu diario…';
+  }
+}
+function hideBoot(){
+  const boot=document.getElementById('bootScreen');
+  if(boot)boot.hidden=true;
+  document.body.classList.remove('boot-wait');
+}
+function enterApp(){
+  gatePhase='app';
+  hideBoot();
+  document.body.classList.remove('gate-open');
+  const gate=document.getElementById('startGate');
+  if(gate){gate.hidden=true;gate.innerHTML=''}
+  if(!location.hash)location.hash='hoy';
+  showMovedNotice();
+  render();
+}
+function startGateHTML(){
+  const user=cloud.user;
+  const offline=!navigator.onLine;
+  let h=`<div class="start-card"><div class="start-brand"><span class="logo">${ic('notebook-pen','lg')}</span><p class="kicker">Periódico de Ayer</p><h1>¿Cómo quieres entrar?</h1></div>`;
+  h+=`<p class="lead">Tus días se guardan en este dispositivo. Si entras con Google, también se copian a la nube para verlos en el celular y en la computadora.</p>`;
+  h+=`<div class="start-actions">`;
+  if(user){
+    h+=`<button class="btn primary" data-gate="continue">${ic('user','sm')}Continuar como ${esc(shortEmail(user.email))}</button>`;
+    if(!googleUnreliable())h+=`<button class="btn" data-gate="google">${ic('log-in','sm')}Entrar con otra cuenta de Google</button>`;
+  }else if(!googleUnreliable()){
+    h+=`<button class="btn primary" data-gate="google">${ic('log-in','sm')}Entrar con Google</button>`;
+  }
+  h+=`<button class="btn" data-gate="local">${ic('smartphone','sm')}Continuar solo en este dispositivo</button>`;
+  h+=`</div>`;
+  h+=`<label class="start-check"><input id="gateRemember" type="checkbox" ${gateRemember?'checked':''}><span>Recordar mi decisión</span></label>`;
+  if(googleUnreliable()){
+    h+=`<div class="acct-note"><p>En esta dirección antigua, Google no puede completar el ingreso dentro de la app de la pantalla de inicio del iPhone. Abre la app en ${esc(NEW_APP_URL.replace(/\/$/,''))} para entrar con Google.</p></div>`;
+  }else if(isIOS()&&isStandalone()){
+    h+=`<div class="acct-note"><p>En la app de la pantalla de inicio del iPhone, Google te lleva a una página de ingreso y después vuelves aquí.</p></div>`;
+  }
+  if(offline)h+=`<p class="sub" style="text-align:center;margin-top:12px">Sin conexión. Puedes continuar en este dispositivo; Google espera a que vuelva internet.</p>`;
+  h+=`<div class="start-email">`;
+  if(gateEmailOpen){
+    h+=`<form class="authform" id="startAuthForm">
+      <label class="f"><span>Correo</span><input id="startAuthEmail" type="email" autocomplete="username" inputmode="email" placeholder="tu@correo.com"></label>
+      <label class="f"><span>Contraseña</span><input id="startAuthPass" type="password" autocomplete="${cloud.authMode==='signup'?'new-password':'current-password'}" placeholder="Mínimo 6 caracteres"></label>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">${cloud.authMode==='signup'?'Crear cuenta':'Entrar'}</button>
+        <button class="btn" type="button" data-gate="emailMode">${cloud.authMode==='signup'?'Ya tengo cuenta':'Crear cuenta'}</button>
+        <button class="btn" type="button" data-gate="resetPass">Olvidé mi contraseña</button>
+      </div>
+    </form>`;
+  }else{
+    h+=`<button class="linkish" type="button" data-gate="emailToggle">O entra con correo y contraseña</button>`;
+  }
+  h+=`</div>`;
+  if(cloud.lastError)h+=`<p class="auth-err" role="alert">${esc(cloud.lastError)}</p>`;
+  if(cloud.failed)h+=`<p class="sub" style="text-align:center;margin-top:12px">La cuenta en la nube no está disponible ahora. Puedes continuar en este dispositivo.</p>`;
+  return h+'</div>';
+}
+function showStartGate(){
+  const email=fieldVal('startAuthEmail');
+  const passEl=document.getElementById('startAuthPass');
+  const pass=passEl?passEl.value:'';
+  gatePhase='start';
+  hideBoot();
+  document.body.classList.add('gate-open');
+  const gate=document.getElementById('startGate');
+  if(!gate)return;
+  gate.hidden=false;
+  gate.innerHTML=startGateHTML();
+  const emailEl=document.getElementById('startAuthEmail');
+  const nextPass=document.getElementById('startAuthPass');
+  if(emailEl&&email)emailEl.value=email;
+  if(nextPass&&pass)nextPass.value=pass;
+}
+function forgetDecision(){
+  clearGate();
+  gateRemember=false;
+  gateEmailOpen=false;
+  cloud.lastError='';
+  showStartGate();
+}
+async function waitForAuth(ms){
+  let timer=null;
+  await Promise.race([
+    authWait,
+    new Promise(resolve=>{timer=setTimeout(resolve,ms||8000)})
+  ]);
+  if(timer)clearTimeout(timer);
+  return cloud.user;
+}
+async function continueLocal(){
+  const remember=gateRememberChecked();
+  cloud.lastError='';
+  showBoot('Abriendo tu diario…');
+  if(cloud.user&&fb){
+    try{await fb.signOut()}catch(e){}
+  }
+  persistChoice('local',remember);
+  clearPending();
+  enterApp();
+}
+function continueSession(){
+  persistChoice('account',gateRememberChecked());
+  clearPending();
+  enterApp();
+}
+async function startGoogleFromGate(){
+  const remember=gateRememberChecked();
+  cloud.lastError='';
+  if(googleUnreliable()){
+    cloud.lastError='En esta dirección, dentro de la app de inicio del iPhone, usa correo y contraseña o abre la dirección nueva.';
+    showStartGate();return;
+  }
+  if(!fb){
+    cloud.lastError=navigator.onLine?'La cuenta en la nube no está disponible ahora. Puedes continuar en este dispositivo.':'No hay conexión. Puedes continuar solo en este dispositivo.';
+    showStartGate();return;
+  }
+  savePending({remember,fromRedirect:true,choice:'account',at:Date.now()});
+  showBoot('Abriendo Google…');
+  try{
+    await fb.signInGoogle();
+    const user=(auth&&auth.currentUser)||cloud.user;
+    if(user){
+      persistChoice('account',remember);
+      clearPending();
+      enterApp();
+    }
+  }catch(e){
+    clearPending();
+    cloud.lastError=authMessage(e);
+    showStartGate();
+    toast(cloud.lastError);
+  }
+}
+
 function accountCardHTML(){
   const user=cloud.user;
   let h=`<section class="setg datos acct" id="accountCard"><div class="sghead"><span class="gicon">${ic(user?'user':'log-in')}</span><span class="sgname">Tu cuenta</span></div><div class="dbody">`;
@@ -1627,8 +1884,9 @@ function accountCardHTML(){
     }else if(hasPasswordProvider(user)){
       h+=`<p class="sub">Esta cuenta ya tiene contraseña. Puedes usarla en el iPhone y en la computadora.</p>`;
     }
-    h+=`<div class="btnrow"><button class="btn" data-act="syncNow">${ic('refresh-cw','sm')}Sincronizar ahora</button><button class="btn danger" data-act="signOut">${ic('log-out','sm')}Cerrar sesión</button></div>`;
+    h+=`<div class="btnrow"><button class="btn" data-act="syncNow">${ic('refresh-cw','sm')}Sincronizar ahora</button><button class="btn" data-act="switchAccount">${ic('users','sm')}Cambiar de cuenta</button><button class="btn danger" data-act="signOut">${ic('log-out','sm')}Cerrar sesión</button></div>`;
     h+=`<p class="hint" style="margin-left:0">Al cerrar sesión, tus datos se quedan en este dispositivo.</p>`;
+    h+=forgetDecisionHTML();
   }else{
     h+=`<p class="acct-status"><b>Sin sesión</b></p>`;
     h+=`<p class="lead left">Puedes seguir usando la app sin entrar. Si inicias sesión, tus días se copian a la nube y aparecen en tus otros dispositivos.</p>`;
@@ -1651,12 +1909,27 @@ function accountCardHTML(){
       </div>
     </form>`;
     if(cloud.lastError)h+=`<p class="auth-err" role="alert">${esc(cloud.lastError)}</p>`;
+    h+=forgetDecisionHTML();
   }
   if(user&&cloud.lastError)h+=`<p class="auth-err" role="alert">${esc(cloud.lastError)}</p>`;
   return h+'</div></section>';
 }
 
+function forgetDecisionHTML(){
+  const gate=loadGate();
+  if(!gate.remember&&gatePhase==='app'){
+    return `<div class="btnrow"><button class="btn" data-act="forgetDecision">${ic('smartphone','sm')}Mostrar pantalla de inicio</button></div>`;
+  }
+  return `<div class="btnrow"><button class="btn" data-act="forgetDecision">${ic('smartphone','sm')}Olvidar mi decisión</button></div><p class="hint" style="margin-left:0">La próxima vez vas a poder elegir de nuevo cómo entrar.</p>`;
+}
+
 function refreshAccountUI(){
+  if(gatePhase==='start'){
+    const box=document.getElementById('gateRemember');
+    if(box)gateRemember=box.checked;
+    showStartGate();
+    return;
+  }
   const card=document.getElementById('accountCard');
   if(card){
     const tmp=document.createElement('div');tmp.innerHTML=accountCardHTML();
@@ -1974,22 +2247,36 @@ async function doGoogle(){
     cloud.lastError='En esta dirección, dentro de la app de inicio del iPhone, usa correo y contraseña o abre la dirección nueva.';
     refreshAccountUI();return;
   }
+  if(!fb){
+    cloud.lastError=navigator.onLine?'La cuenta en la nube no está disponible ahora.':'No hay conexión. Tus datos siguen en este dispositivo.';
+    refreshAccountUI();toast(cloud.lastError);return;
+  }
   try{await fb.signInGoogle()}
   catch(e){cloud.lastError=authMessage(e);refreshAccountUI();toast(cloud.lastError)}
 }
-async function doEmail(){
-  const email=fieldVal('authEmail'), pass=fieldVal('authPass');
+async function doEmail(from){
+  const email=fieldVal(from==='start'?'startAuthEmail':'authEmail'), pass=fieldVal(from==='start'?'startAuthPass':'authPass');
   cloud.lastError='';
   if(!email){cloud.lastError='Escribe tu correo.';refreshAccountUI();return}
   if(!pass){cloud.lastError='Escribe tu contraseña.';refreshAccountUI();return}
+  if(!fb){
+    cloud.lastError=navigator.onLine?'La cuenta en la nube no está disponible ahora. Puedes continuar en este dispositivo.':'No hay conexión. Puedes continuar solo en este dispositivo.';
+    refreshAccountUI();return;
+  }
   try{
     if(cloud.authMode==='signup')await fb.createEmail(email,pass);
     else await fb.signInEmail(email,pass);
+    if(from==='start'||gatePhase==='start'||gatePhase==='boot'){
+      persistChoice('account',gateRememberChecked());
+      clearPending();
+      enterApp();
+    }
   }catch(e){cloud.lastError=authMessage(e);refreshAccountUI();toast(cloud.lastError)}
 }
-async function doReset(){
-  const email=fieldVal('authEmail');
+async function doReset(from){
+  const email=fieldVal(from==='start'?'startAuthEmail':'authEmail');
   if(!email){cloud.lastError='Escribe tu correo para enviarte el enlace.';refreshAccountUI();return}
+  if(!fb){cloud.lastError='No hay conexión. Inténtalo cuando vuelva internet.';refreshAccountUI();return}
   try{await fb.resetPassword(email);toast('Te envié un correo para restablecer la contraseña.');cloud.lastError='';refreshAccountUI()}
   catch(e){cloud.lastError=authMessage(e);refreshAccountUI();toast(cloud.lastError)}
 }
@@ -2000,8 +2287,35 @@ async function doLinkPass(){
   catch(e){cloud.lastError=authMessage(e);refreshAccountUI();toast(cloud.lastError)}
 }
 async function doSignOut(){
-  try{await fb.signOut();toast('Sesión cerrada. Tus datos siguen en este dispositivo.')}
+  try{
+    await fb.signOut();
+    const gate=loadGate();
+    if(gate.remember&&gate.mode==='account')saveGate({remember:false,mode:''});
+    toast('Sesión cerrada. Tus datos siguen en este dispositivo.');
+  }
   catch(e){cloud.lastError=authMessage(e);refreshAccountUI()}
+}
+async function doSwitchAccount(){
+  const gate=loadGate();
+  savePending({remember:!!gate.remember,fromRedirect:true,choice:'account',switching:true,at:Date.now()});
+  try{if(fb)await fb.signOut()}catch(e){}
+  showBoot('Abriendo Google…');
+  try{
+    if(!fb)throw {code:'auth/network-request-failed'};
+    await fb.signInGoogle();
+    const user=(auth&&auth.currentUser)||cloud.user;
+    if(user){
+      persistChoice('account',!!gate.remember);
+      clearPending();
+      enterApp();
+      toast('Entraste con '+ (user.email||'otra cuenta') +'.');
+    }
+  }catch(e){
+    clearPending();
+    cloud.lastError=authMessage(e);
+    enterApp();
+    toast(cloud.lastError);
+  }
 }
 
 function makeMock(){
@@ -2014,7 +2328,11 @@ function makeMock(){
   return {
     onAuth(cb){listeners.push(cb);cb(user)},
     async signInGoogle(){
-      user={uid:'mock-google',email:'soso@example.com',providerData:[{providerId:'google.com'}]};
+      const n=+(sessionStorage.getItem('periodico-mock-google-n')||'0');
+      sessionStorage.setItem('periodico-mock-google-n',String(n+1));
+      user=n%2
+        ?{uid:'mock-google-2',email:'otra@example.com',providerData:[{providerId:'google.com'}]}
+        :{uid:'mock-google',email:'soso@example.com',providerData:[{providerId:'google.com'}]};
       sessionStorage.setItem('periodico-mock-user',JSON.stringify(user));emit();
     },
     async signInEmail(email){
@@ -2051,7 +2369,8 @@ async function loadFirebase(){
   await authMod.setPersistence(auth, authMod.browserLocalPersistence);
   auth.languageCode='es';
   try{
-    await authMod.getRedirectResult(auth);
+    const redirected=await authMod.getRedirectResult(auth);
+    if(redirected&&redirected.user)cloud.redirectUser=redirected.user;
   }catch(e){
     cloud.lastError=authMessage(e);
   }
@@ -2122,17 +2441,23 @@ async function initCloud(){
     fb.onAuth(user=>{
       if(user) afterSignIn(user);
       else afterSignOut();
+      markAuthWait();
     });
+    if(useMock()&&sessionStorage.getItem('periodico-mock-redirect')==='1'){
+      sessionStorage.removeItem('periodico-mock-redirect');
+      cloud.redirectUser=JSON.parse(sessionStorage.getItem('periodico-mock-user')||'null');
+    }
   }catch(e){
     cloud.failed=true;
     cloud.ready=true;
+    markAuthWait();
     refreshAccountUI();
   }
 }
 
 window.addEventListener('online',()=>{if(cloud.user)flushSync().catch(()=>{})});
 window.addEventListener('offline',()=>{if(cloud.user){cloud.status='offline';refreshAccountUI()}});
-window.PeriodicoSync={mergeDay,cloudEmpty,dayPayload,googleUnreliable,authMessage,DAY_DOC_LIMIT,isGithubPages,isFirebaseHosted,resolveAuthDomain,useGoogleRedirect,NEW_APP_URL};
+window.PeriodicoSync={mergeDay,cloudEmpty,dayPayload,googleUnreliable,authMessage,DAY_DOC_LIMIT,isGithubPages,isFirebaseHosted,resolveAuthDomain,useGoogleRedirect,NEW_APP_URL,loadGate,clearGate};
 
 function movedNoticeHTML(){
   return `<p class="kicker">Aviso</p><h2>La app se mudó</h2>
@@ -2157,18 +2482,54 @@ async function boot(){
       if(r.settings){state.enabled=r.settings.enabled||{};state.colors=r.settings.colors||{}}
       sheetUrl=r.url||'';
     }catch(e){view.innerHTML=`<div class="empty">No pude cargar tus datos. Recarga la página.<br><small>${esc(e&&e.message||e)}</small></div>`;return}
-  }else{
-    try{const s=JSON.parse(localStorage.getItem(LKEY)||'null');if(s&&typeof s==='object')state=Object.assign(state,s)}catch(e){}
-    if(!Array.isArray(state.migr))state.migr=[];
-    if(!state.entries)state.entries={};
-    if(!state.enabled)state.enabled={};
-    if(!state.colors)state.colors={};
-    for(const e of Object.values(state.entries))for(const t of TRACKERS)if(t.type==='slots'&&typeof e[t.id]==='number')e[t.id]=[e[t.id],e[t.id],e[t.id]];
+    if(!location.hash)location.hash='hoy';
+    enterApp();
+    return;
   }
-  if(!location.hash)location.hash='hoy';
-  showMovedNotice();
-  render();
-  initCloud();
+  try{const s=JSON.parse(localStorage.getItem(LKEY)||'null');if(s&&typeof s==='object')state=Object.assign(state,s)}catch(e){}
+  if(!Array.isArray(state.migr))state.migr=[];
+  if(!state.entries)state.entries={};
+  if(!state.enabled)state.enabled={};
+  if(!state.colors)state.colors={};
+  for(const e of Object.values(state.entries))for(const t of TRACKERS)if(t.type==='slots'&&typeof e[t.id]==='number')e[t.id]=[e[t.id],e[t.id],e[t.id]];
+
+  const gate=loadGate();
+  const pending=loadPending();
+  const cloudP=initCloud();
+
+  if(gate.remember&&gate.mode==='local'&&!pending){
+    enterApp();
+    cloudP.catch(()=>{});
+    return;
+  }
+
+  if(gate.remember&&gate.mode==='account')showBoot('Recuperando tu sesión…');
+  else if(pending)showBoot('Terminando el ingreso…');
+  else showBoot('Abriendo tu diario…');
+
+  try{await cloudP}catch(e){}
+  await waitForAuth(8000);
+
+  const redirected=!!(cloud.redirectUser||(pending&&pending.fromRedirect));
+  if(cloud.user&&(redirected||pending)){
+    persistChoice('account',!!(pending&&pending.remember)||(gate.remember&&gate.mode==='account'));
+    clearPending();
+    enterApp();
+    return;
+  }
+  if(pending&&!cloud.user){
+    if(cloud.lastError)toast(cloud.lastError);
+    clearPending();
+  }
+
+  if(gate.remember&&gate.mode==='account'){
+    if(cloud.user){enterApp();return}
+    if(cloud.failed||!navigator.onLine){enterApp();return}
+    showStartGate();
+    return;
+  }
+
+  showStartGate();
 }
 boot();
 
