@@ -440,6 +440,28 @@ body.is-desk,body.is-mobile{display:block}
   .yc{width:24px;height:24px}
   .ring{max-width:420px}
 }
+
+.sync-ind{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 8px;border-radius:999px;color:var(--ink-soft);font-size:12px;font-weight:600;max-width:100%}
+.sync-ind.on{color:var(--accent)}
+.sync-ind span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mhead .sync-ind,.vhead .sync-ind,.dhead .sync-ind{margin-left:auto}
+.side-foot{display:flex;flex-direction:column;gap:10px}
+.side-foot .sync-ind{padding:0;align-items:flex-start}
+.side-foot .sync-ind span{white-space:normal}
+.acct .acct-status{margin:12px 0 0;font-size:15px}
+.acct .authform{display:grid;gap:8px;margin-top:10px}
+.acct .authform .f{grid-template-columns:96px 1fr}
+.acct-note{margin-top:12px;padding:12px 14px;background:var(--surface-2);border-left:3px solid var(--accent);border-radius:4px 12px 12px 4px;font-size:14px;line-height:20px}
+.acct-note p{margin:0}
+.acct-note p+p{margin-top:8px}
+.acct-link{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.auth-err{margin:12px 0 0;color:var(--danger);font-size:14px;line-height:20px}
+.dhead{position:relative}
+.mhead .sync-ind,.vhead .sync-ind{display:flex;justify-content:flex-end;margin:4px 0 0}
+@media (min-width:1024px){
+  .dhead .sync-ind{display:none}
+}
+
 @media (min-width:1440px){
   .gcontent .trks.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 }
@@ -501,6 +523,13 @@ body.is-desk,body.is-mobile{display:block}
 <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 5v14a9 3 0 0 0 18 0V5" /> <path d="M3 12a9 3 0 0 0 18 0" /></symbol>
 <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol>
 <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
+
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-log-in" viewBox="0 0 24 24"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></symbol>
+<symbol id="i-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></symbol>
+<symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></symbol>
+<symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+<symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
 <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
 </svg>
 <div id="shell">
@@ -605,11 +634,12 @@ function trackerFilled(dk,t){
 }
 function getV(dk,id){return state.entries[dk]?state.entries[dk][id]:undefined}
 function setV(dk,id,v){if(!state.entries[dk])state.entries[dk]={};if(v===undefined||v===''||(Array.isArray(v)&&!v.length))delete state.entries[dk][id];else state.entries[dk][id]=v;if(!Object.keys(state.entries[dk]).length)delete state.entries[dk];persistDay(dk)}
+
 function saveLocal(){if(!GAS)localStorage.setItem(LKEY,JSON.stringify(state))}
-function persistDay(dk){saveLocal();if(GAS){clearTimeout(persistDay.t);persistDay.t=setTimeout(()=>flush(dk),700)}}
-function persistMig(m){saveLocal();if(GAS)call('saveMigraine',migRow(m)).catch(()=>setTimeout(()=>call('saveMigraine',migRow(m)),5000))}
-function removeMig(id){saveLocal();if(GAS)call('deleteMigraine',id).catch(()=>setTimeout(()=>call('deleteMigraine',id),5000))}
-function persistSettings(){saveLocal();if(GAS)call('saveSettings',JSON.stringify({enabled:state.enabled,colors:state.colors})).catch(()=>{})}
+function persistDay(dk){saveLocal();stampDay(dk);if(GAS){clearTimeout(persistDay.t);persistDay.t=setTimeout(()=>flush(dk),700)}}
+function persistMig(m){saveLocal();stampMig(m.id,false);if(GAS)call('saveMigraine',migRow(m)).catch(()=>setTimeout(()=>call('saveMigraine',migRow(m)),5000))}
+function removeMig(id){saveLocal();stampMig(id,true);if(GAS)call('deleteMigraine',id).catch(()=>setTimeout(()=>call('deleteMigraine',id),5000))}
+function persistSettings(){saveLocal();stampSettings();if(GAS)call('saveSettings',JSON.stringify({enabled:state.enabled,colors:state.colors})).catch(()=>{})}
 async function flush(dk){if(!GAS||!state.entries[dk])return;try{await call('saveDay',toRow(dk))}catch(e){setTimeout(()=>flush(dk),5000)}}
 function call(fn,...args){return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args))}
 
@@ -820,11 +850,11 @@ function renderHoy(group){
     if(!vis.find(g=>g.id===deskGroup))deskGroup=vis[0].id;
     if(group&&vis.find(g=>g.id===group))deskGroup=group;
     const g=GROUPS.find(x=>x.id===deskGroup),[n,tot]=groupProgress(deskGroup,keyOf(cur));
-    view.innerHTML=`<div class="screen desk"><header class="dhead"><div class="dh-date"><button class="navb" data-act="prev" aria-label="Día anterior">${ic('chevron-left')}</button><div><h1 class="fecha">${cur.getDate()} de ${monthName(cur.getMonth()).toLowerCase()}</h1><p class="wdname">${weekdayName(cur)}</p></div><button class="navb" data-act="next" aria-label="Día siguiente">${ic('chevron-right')}</button></div><div class="dh-prog">${progressHTML()}</div><div class="dh-week">${weekHTML()}</div></header><div class="board"><div class="gcol">${vis.map(x=>gcard(x.id,x.id===deskGroup,true)).join('')}</div><div class="gcontent g-${deskGroup}"><div class="gc-head"><span class="gicon">${ic(g.icon,'lg')}</span><h2>${g.name}</h2><span class="sb-n">${n}/${tot}</span></div><div class="trks">${trackersHTML(deskGroup)}</div></div></div></div>`;
+    view.innerHTML=`<div class="screen desk"><header class="dhead"><div class="dh-date"><button class="navb" data-act="prev" aria-label="Día anterior">${ic('chevron-left')}</button><div><h1 class="fecha">${cur.getDate()} de ${monthName(cur.getMonth()).toLowerCase()}</h1><p class="wdname">${weekdayName(cur)}</p></div><button class="navb" data-act="next" aria-label="Día siguiente">${ic('chevron-right')}</button></div><div class="dh-prog">${progressHTML()}</div><div class="dh-week">${weekHTML()}</div>${syncIndicatorHTML()}</header><div class="board"><div class="gcol">${vis.map(x=>gcard(x.id,x.id===deskGroup,true)).join('')}</div><div class="gcontent g-${deskGroup}"><div class="gc-head"><span class="gicon">${ic(g.icon,'lg')}</span><h2>${g.name}</h2><span class="sb-n">${n}/${tot}</span></div><div class="trks">${trackersHTML(deskGroup)}</div></div></div></div>`;
   }else if(group&&vis.find(g=>g.id===group)){
     view.innerHTML=`<div class="screen">${sectionBar(group)}<div class="trks g-${group}">${trackersHTML(group)}</div>${sectionNav(group)}</div>`;
   }else{
-    view.innerHTML=`<div class="screen"><header class="mhead">${dateHead()}${progressHTML()}${weekHTML()}</header><div class="sec-label"><span>Tu día por secciones</span><span class="soft">Toca una para abrirla</span></div><div class="gcards">${vis.map((g,i)=>gcard(g.id,false,i===vis.length-1)).join('')}</div></div>`;
+    view.innerHTML=`<div class="screen"><header class="mhead">${dateHead()}${syncIndicatorHTML()}${progressHTML()}${weekHTML()}</header><div class="sec-label"><span>Tu día por secciones</span><span class="soft">Toca una para abrirla</span></div><div class="gcards">${vis.map((g,i)=>gcard(g.id,false,i===vis.length-1)).join('')}</div></div>`;
   }
   const cv=document.getElementById('doodle');if(cv)initDoodle(cv,getV(keyOf(cur),'doodle'));
 }
@@ -973,7 +1003,7 @@ function ringSVG(t,y,m){
   s+=`<text class="rm" x="${C}" y="${C-6}" text-anchor="middle">${monthName(m)}</text><text class="ry" x="${C}" y="${C+20}" text-anchor="middle">${y}</text>`;
   return s+'</svg>';
 }
-function viewHead(title,icon,kicker){return `<header class="vhead"><p class="vk">${esc(kicker)}</p><h1 class="vtitle">${ic(icon,'lg')}<span>${esc(title)}</span></h1></header>`}
+function viewHead(title,icon,kicker){return `<header class="vhead"><p class="vk">${esc(kicker)}</p><h1 class="vtitle">${ic(icon,'lg')}<span>${esc(title)}</span></h1>${syncIndicatorHTML()}</header>`}
 function periodNav(label,prev,next){return `<div class="period"><button class="navb" data-act="${prev}" aria-label="Anterior">${ic('chevron-left')}</button><strong>${esc(label)}</strong><button class="navb" data-act="${next}" aria-label="Siguiente">${ic('chevron-right')}</button></div>`}
 function hasMeal(v){return !!(v&&['Desayuno','Almuerzo','Cena','Snacks'].some(f=>v[f]&&String(v[f]).trim()))}
 function hasDrink(v){return !!(v&&v.Bebidas&&String(v.Bebidas).trim())}
@@ -1228,7 +1258,8 @@ function renderAjustes(){
     const ts=TRACKERS.filter(t=>t.g===g.id),on=ts.filter(isOn).length;
     h+=`<section class="setg g-${g.id}"><div class="sghead"><span class="gicon">${ic(g.icon)}</span><span class="sgname">${g.name}</span><span class="gcount">${on}/${ts.length} visibles</span></div>`+ts.map(t=>`<div class="srow"><span class="sr-l">${ic(t.icon)}<span>${esc(t.title)}</span></span><label class="switch${isOn(t)?' on':''}"><input type="checkbox" data-act="toggle" data-t="${t.id}" ${isOn(t)?'checked':''} aria-label="Mostrar ${esc(t.title)}"><i></i></label></div>`).join('')+'</section>';
   }
-  h+=`<section class="setg datos"><div class="sghead"><span class="gicon">${ic('database')}</span><span class="sgname">Tus datos</span></div><div class="dbody"><p class="lead left">Todo se guarda en este dispositivo. Puedes exportar un archivo para guardarlo en la nube o pasarlo a otro dispositivo, e importarlo cuando quieras.</p>
+  h+=accountCardHTML();
+  h+=`<section class="setg datos"><div class="sghead"><span class="gicon">${ic('database')}</span><span class="sgname">Tus datos</span></div><div class="dbody"><p class="lead left">Todo se guarda en este dispositivo. Si inicias sesión, también se copia a la nube. Puedes exportar un archivo para guardarlo o pasarlo a otro dispositivo, e importarlo cuando quieras.</p>
   <div class="btnrow"><button class="btn primary" data-act="export">${ic('download','sm')}Exportar datos</button><button class="btn" data-act="import">${ic('upload','sm')}Importar datos</button><input type="file" id="importFile" accept=".csv,.json,.txt" hidden></div>
   <div class="btnrow"><button class="btn danger" data-act="wipe">${ic('trash-2','sm')}${armed==='wipe'?'Toca de nuevo para borrar todo':'Borrar todos mis datos'}</button></div>`;
   if(!GAS)h+=`<div class="demozone"><p class="kicker">Solo para pruebas</p><p class="sub">Carga datos de ejemplo y reemplaza lo que ya tengas. Pide confirmación antes.</p><button class="btn" data-act="demo">Cargar datos de ejemplo (solo prueba)</button></div>`;
@@ -1256,7 +1287,7 @@ function demo(){
     if(Math.random()<0.08)state.migr.push({id:'m'+day,fecha:k,hora:'14:00',dur:r(6),int:r(4),trig:[r(MIG.trig.length)],con:[],tom:[r(MIG.tom.length)],acc:[],ayudo:r(3),nota:''});
     d.setDate(d.getDate()+1);day++;
   }
-  saveLocal();render();toast('Datos de ejemplo cargados');
+  saveLocal();stampAllLocal();render();toast('Datos de ejemplo cargados');
 }
 
 const view=document.getElementById('view');
@@ -1305,7 +1336,14 @@ view.addEventListener('click',ev=>{
   else if(a==='demo')demo();
   else if(a==='export')exportData();
   else if(a==='import')document.getElementById('importFile').click();
-  else if(a==='wipe'){if(armed!=='wipe'){armed='wipe';renderAjustes();return}armed=null;state.entries={};state.migr=[];saveLocal();render();toast('Datos borrados')}
+  else if(a==='wipe'){if(armed!=='wipe'){armed='wipe';renderAjustes();return}armed=null;const oldDays=Object.keys(state.entries),oldMigr=state.migr.map(m=>m.id);state.entries={};state.migr=[];saveLocal();oldDays.forEach(dk=>stampDay(dk));oldMigr.forEach(id=>stampMig(id,true));render();toast('Datos borrados')}
+  else if(a==='google')doGoogle();
+  else if(a==='emailGo')doEmail();
+  else if(a==='emailMode'){cloud.authMode=cloud.authMode==='signup'?'signin':'signup';cloud.lastError='';renderAjustes()}
+  else if(a==='resetPass')doReset();
+  else if(a==='linkPass')doLinkPass();
+  else if(a==='signOut')doSignOut();
+  else if(a==='syncNow')flushSync();
 });
 view.addEventListener('input',ev=>{
   const el=ev.target,a=el.dataset.act;if(!a)return;
@@ -1334,7 +1372,7 @@ function refreshSection(id){
 }
 
 function sideHTML(active){
-  return `<div class="side-brand"><span class="logo">${ic('notebook-pen','lg')}</span><span>Periódico<br>de Ayer</span></div><nav class="sidenav">${TABS.map(([k,l,i])=>`<a class="stab${k===active?' on':''}" href="#${k}">${ic(i,'lg')}<span>${l}</span></a>`).join('')}</nav><p class="side-foot">Tus días, en colores.</p>`;
+  return `<div class="side-brand"><span class="logo">${ic('notebook-pen','lg')}</span><span>Periódico<br>de Ayer</span></div><nav class="sidenav">${TABS.map(([k,l,i])=>`<a class="stab${k===active?' on':''}" href="#${k}">${ic(i,'lg')}<span>${l}</span></a>`).join('')}</nav><div class="side-foot">${sideFootHTML()}</div>`;
 }
 function tabsHTML(active){
   return TABS.map(([k,l,i])=>`<a class="tab${k===active?' on':''}" href="#${k}" data-v="${k}"><span class="ti">${ic(i,'lg')}</span><span>${l}</span></a>`).join('');
@@ -1377,6 +1415,7 @@ function importData(file){
         state.enabled=data.enabled||{};
         state.colors=data.colors||{};
         saveLocal();
+        stampAllLocal();
         render();
         toast('Datos importados correctamente');
       }
@@ -1390,6 +1429,661 @@ document.addEventListener('change',ev=>{
     ev.target.value='';
   }
 });
+document.addEventListener('submit',ev=>{
+  if(ev.target.id==='authForm'){ev.preventDefault();doEmail()}
+  if(ev.target.id==='linkForm'){ev.preventDefault();doLinkPass()}
+});
+
+
+/* =========================================================
+   Cuenta y sincronización (Firebase). La app sigue siendo
+   local-first: sin sesión y sin SDK funciona igual que antes.
+   ========================================================= */
+const FB_VER='13.5.1';
+const FB_BASE='https://www.gstatic.com/firebasejs/'+FB_VER+'/';
+const FB_CONFIG={
+  apiKey:'AIzaSyAmoqotez-zKmqKuA5rj5oV3TWxs4nLpBg',
+  authDomain:'periodico-de-ayer-18c8.firebaseapp.com',
+  projectId:'periodico-de-ayer-18c8',
+  storageBucket:'periodico-de-ayer-18c8.firebasestorage.app',
+  messagingSenderId:'695602324446',
+  appId:'1:695602324446:web:c1e486e40a40de3e4ff34f'
+};
+const MKEY='journaling-proto-v1-meta';
+const BKEY='journaling-proto-v1-premerge';
+const DAY_DOC_LIMIT=900000;
+const SYNC_WAIT=900;
+
+let meta=loadMeta();
+let cloud={ready:false,failed:false,user:null,status:'local',lastError:'',busy:false,authMode:'signin'};
+let fb=null, db=null, auth=null, unsubs=[], applyingRemote=false, syncTimer=null, lastPush={};
+
+function loadMeta(){
+  try{
+    const m=JSON.parse(localStorage.getItem(MKEY)||'null');
+    if(m&&typeof m==='object'){
+      m.days=m.days||{}; m.migr=m.migr||{}; m.deletedDays=m.deletedDays||{}; m.deletedMigr=m.deletedMigr||{};
+      return m;
+    }
+  }catch(e){}
+  return {days:{},migr:{},deletedDays:{},deletedMigr:{},settings:0,lastSync:0,mergedUid:'',hashes:{}};
+}
+function saveMeta(){try{localStorage.setItem(MKEY,JSON.stringify(meta))}catch(e){}}
+function clone(v){return JSON.parse(JSON.stringify(v==null?null:v))}
+function stable(v){return JSON.stringify(v==null?null:v)}
+function nowTs(){return Date.now()}
+function isLocalHost(){return location.hostname==='localhost'||location.hostname==='127.0.0.1'}
+function qs(){return new URLSearchParams(location.search)}
+function useEmulator(){return isLocalHost()&&qs().has('emulator')}
+function useMock(){return isLocalHost()&&qs().has('syncMock')}
+function isIOS(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+}
+function isStandalone(){
+  return window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+}
+function googleUnreliable(){return isIOS()&&isStandalone()}
+function hasPasswordProvider(user){
+  return !!(user&&user.providerData&&user.providerData.some(p=>p.providerId==='password'));
+}
+function hasGoogleProvider(user){
+  return !!(user&&user.providerData&&user.providerData.some(p=>p.providerId==='google.com'));
+}
+
+function stampDay(dk){
+  if(GAS||applyingRemote)return;
+  const t=nowTs();
+  meta.days[dk]=t;
+  if(state.entries[dk]) delete meta.deletedDays[dk];
+  else meta.deletedDays[dk]=t;
+  saveMeta();
+  queueSync();
+}
+function stampMig(id,removed){
+  if(GAS||applyingRemote)return;
+  const t=nowTs();
+  if(removed){meta.deletedMigr[id]=t; delete meta.migr[id]}
+  else{meta.migr[id]=t; delete meta.deletedMigr[id]}
+  saveMeta();
+  queueSync();
+}
+function stampSettings(){
+  if(GAS||applyingRemote)return;
+  meta.settings=nowTs();
+  saveMeta();
+  queueSync();
+}
+function stampAllLocal(){
+  const t=nowTs();
+  Object.keys(state.entries).forEach(dk=>{meta.days[dk]=t; delete meta.deletedDays[dk]});
+  state.migr.forEach(m=>{if(m&&m.id){meta.migr[m.id]=t; delete meta.deletedMigr[m.id]}});
+  meta.settings=t;
+  saveMeta();
+}
+
+function authMessage(err){
+  const code=(err&&err.code)||'';
+  const map={
+    'auth/invalid-email':'Ese correo no se ve bien. Revísalo e inténtalo de nuevo.',
+    'auth/user-disabled':'Esta cuenta está desactivada.',
+    'auth/user-not-found':'No hay una cuenta con ese correo. Puedes crearla o entrar con Google.',
+    'auth/wrong-password':'La contraseña no coincide. Prueba otra vez o restablécela.',
+    'auth/invalid-credential':'El correo o la contraseña no coinciden.',
+    'auth/email-already-in-use':'Ese correo ya tiene cuenta. Entra con tu contraseña o con Google.',
+    'auth/weak-password':'La contraseña necesita al menos 6 caracteres.',
+    'auth/missing-password':'Escribe tu contraseña.',
+    'auth/too-many-requests':'Hubo demasiados intentos. Espera un momento y vuelve a probar.',
+    'auth/network-request-failed':'No hay conexión. Tus datos siguen en este dispositivo.',
+    'auth/popup-blocked':'El navegador bloqueó la ventana de Google. Permite ventanas emergentes o usa correo y contraseña.',
+    'auth/popup-closed-by-user':'Cerraste la ventana de Google antes de terminar.',
+    'auth/cancelled-popup-request':'Se canceló el ingreso con Google.',
+    'auth/unauthorized-domain':'Este sitio no está autorizado para entrar. Avisa a quien administra la app.',
+    'auth/operation-not-allowed':'Este método de ingreso no está activado.',
+    'auth/account-exists-with-different-credential':'Ese correo ya está en uso con otro método. Entra con Google y luego agrega una contraseña.',
+    'auth/credential-already-in-use':'Esa contraseña ya está ligada a otra cuenta.',
+    'auth/provider-already-linked':'Esta cuenta ya tiene contraseña.',
+    'auth/requires-recent-login':'Por seguridad, vuelve a entrar y después agrega la contraseña.',
+    'auth/invalid-login-credentials':'El correo o la contraseña no coinciden.',
+    'auth/missing-email':'Escribe tu correo.'
+  };
+  return map[code]||('No pude completar el ingreso. '+(err&&err.message?err.message:'Inténtalo de nuevo.'));
+}
+
+function cloudUser(){
+  if(cloud.user)return cloud.user;
+  return null;
+}
+function syncLabel(){
+  if(!cloud.user)return 'Solo en este dispositivo';
+  if(cloud.status==='syncing'||cloud.busy)return 'Sincronizando…';
+  if(cloud.status==='offline'||!navigator.onLine)return 'Sin conexión';
+  if(cloud.status==='error')return 'Error al sincronizar';
+  if(meta.lastSync)return 'Sincronizado';
+  return 'Sesión iniciada';
+}
+function lastSyncText(){
+  if(!meta.lastSync)return 'Todavía no hay una sincronización.';
+  const d=new Date(meta.lastSync);
+  return 'Última sincronización: '+d.toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'});
+}
+function syncIndicatorHTML(){
+  const on=!!cloud.user;
+  const icon=on?(navigator.onLine?'cloud':'cloud-off'):'cloud-off';
+  const title=on?(cloud.user.email||'Cuenta'):'Solo en este dispositivo';
+  return `<a class="sync-ind${on?' on':''}" href="#ajustes" title="${esc(title)}" aria-label="${esc(syncLabel()+'. '+title)}">${ic(icon,'sm')}<span>${esc(syncLabel())}</span></a>`;
+}
+
+function accountCardHTML(){
+  const user=cloud.user;
+  let h=`<section class="setg datos acct" id="accountCard"><div class="sghead"><span class="gicon">${ic(user?'user':'log-in')}</span><span class="sgname">Tu cuenta</span></div><div class="dbody">`;
+  if(cloud.failed){
+    h+=`<p class="lead left">La sincronización no está disponible ahora. Tus datos siguen guardados en este dispositivo.</p>`;
+    return h+'</div></section>';
+  }
+  if(!cloud.ready){
+    h+=`<p class="lead left">Cargando la cuenta… Mientras tanto puedes seguir usando la app con los datos de este dispositivo.</p>`;
+    return h+'</div></section>';
+  }
+  if(user){
+    h+=`<p class="acct-status"><b>Sesión iniciada</b></p>`;
+    h+=`<p class="lead left">${esc(user.email||'Cuenta sin correo')}</p>`;
+    h+=`<p class="sub">${esc(lastSyncText())}</p>`;
+    h+=`<p class="sub">${esc(syncLabel())}${cloud.lastError?' · '+esc(cloud.lastError):''}</p>`;
+    if(hasGoogleProvider(user)&&!hasPasswordProvider(user)){
+      h+=`<div class="acct-link"><p class="lead left">Agrega una contraseña para entrar en el iPhone, en la app de la pantalla de inicio, con el mismo correo y los mismos datos.</p>
+        <form id="linkForm"><label class="f"><span>Contraseña</span><input id="linkPass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
+        <div class="btnrow"><button class="btn" type="submit">${ic('key-round','sm')}Agregar contraseña</button></div></form></div>`;
+    }else if(hasPasswordProvider(user)){
+      h+=`<p class="sub">Esta cuenta ya tiene contraseña. Puedes usarla en el iPhone y en la computadora.</p>`;
+    }
+    h+=`<div class="btnrow"><button class="btn" data-act="syncNow">${ic('refresh-cw','sm')}Sincronizar ahora</button><button class="btn danger" data-act="signOut">${ic('log-out','sm')}Cerrar sesión</button></div>`;
+    h+=`<p class="hint" style="margin-left:0">Al cerrar sesión, tus datos se quedan en este dispositivo.</p>`;
+  }else{
+    h+=`<p class="acct-status"><b>Sin sesión</b></p>`;
+    h+=`<p class="lead left">Puedes seguir usando la app sin entrar. Si inicias sesión, tus días se copian a la nube y aparecen en tus otros dispositivos.</p>`;
+    if(googleUnreliable()){
+      h+=`<div class="acct-note"><p>En la app de la pantalla de inicio del iPhone, Google no puede completar el ingreso. Entra con correo y contraseña.</p><p>Si ya usas Google en la computadora, abre la app allá, entra con Google y agrega una contraseña. Después usa ese mismo correo aquí.</p></div>`;
+    }else{
+      h+=`<div class="btnrow"><button class="btn primary" data-act="google">${ic('log-in','sm')}Entrar con Google</button></div>`;
+    }
+    h+=`<p class="kicker" style="margin-top:16px">${googleUnreliable()?'Correo y contraseña':'O entra con correo y contraseña'}</p>`;
+    h+=`<form class="authform" id="authForm">
+      <label class="f"><span>Correo</span><input id="authEmail" type="email" autocomplete="username" inputmode="email" placeholder="tu@correo.com"></label>
+      <label class="f"><span>Contraseña</span><input id="authPass" type="password" autocomplete="${cloud.authMode==='signup'?'new-password':'current-password'}" placeholder="Mínimo 6 caracteres"></label>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">${cloud.authMode==='signup'?'Crear cuenta':'Entrar'}</button>
+        <button class="btn" type="button" data-act="emailMode">${cloud.authMode==='signup'?'Ya tengo cuenta':'Crear cuenta'}</button>
+        <button class="btn" type="button" data-act="resetPass">Olvidé mi contraseña</button>
+      </div>
+    </form>`;
+    if(cloud.lastError)h+=`<p class="auth-err" role="alert">${esc(cloud.lastError)}</p>`;
+  }
+  if(user&&cloud.lastError)h+=`<p class="auth-err" role="alert">${esc(cloud.lastError)}</p>`;
+  return h+'</div></section>';
+}
+
+function refreshAccountUI(){
+  const card=document.getElementById('accountCard');
+  if(card){
+    const tmp=document.createElement('div');tmp.innerHTML=accountCardHTML();
+    card.replaceWith(tmp.firstChild);
+  }
+  document.querySelectorAll('.sync-ind').forEach(el=>{
+    const tmp=document.createElement('div');tmp.innerHTML=syncIndicatorHTML();
+    el.replaceWith(tmp.firstChild);
+  });
+  const foot=document.querySelector('.side-foot');
+  if(foot)foot.innerHTML=sideFootHTML();
+}
+
+function sideFootHTML(){
+  return `${syncIndicatorHTML()}<span>Tus días, en colores.</span>`;
+}
+
+function queueSync(){
+  if(GAS||!cloud.user||applyingRemote)return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>flushSync().catch(()=>{}),SYNC_WAIT);
+}
+
+function dayPayload(dk){
+  const deleted=!state.entries[dk];
+  return {data:deleted?{}:clone(state.entries[dk]),updatedAt:meta.days[dk]||meta.deletedDays[dk]||nowTs(),deleted};
+}
+function settingsPayload(){
+  return {enabled:clone(state.enabled||{}),colors:clone(state.colors||{}),updatedAt:meta.settings||nowTs()};
+}
+function migPayload(m){
+  return {data:clone(m),updatedAt:meta.migr[m.id]||nowTs(),deleted:false};
+}
+
+async function shrinkDoodle(dk,doc){
+  const raw=JSON.stringify(doc);
+  if(raw.length<=DAY_DOC_LIMIT)return doc;
+  const doodle=doc.data&&doc.data.doodle;
+  if(!doodle||typeof doodle!=='string'){
+    cloud.lastError='Un día ocupa demasiado para la nube. El resto sí se sincroniza.';
+    return doc;
+  }
+  try{
+    const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=doodle});
+    const cv=document.createElement('canvas');cv.width=480;cv.height=480;
+    const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,480,480);ctx.drawImage(img,0,0,480,480);
+    for(const q of [0.5,0.4,0.3,0.2]){
+      doc.data.doodle=cv.toDataURL('image/jpeg',q);
+      if(JSON.stringify(doc).length<=DAY_DOC_LIMIT)return doc;
+    }
+  }catch(e){}
+  delete doc.data.doodle;
+  cloud.lastError='El doodle de '+dk+' es demasiado grande para la nube. El resto de ese día sí se guarda.';
+  toast(cloud.lastError);
+  return doc;
+}
+
+function hashOf(v){return stable(v)}
+
+async function flushSync(){
+  if(!cloud.user||!fb||applyingRemote)return;
+  if(!navigator.onLine){cloud.status='offline';refreshAccountUI();return}
+  cloud.status='syncing';refreshAccountUI();
+  try{
+    const uid=cloud.user.uid;
+    const dayKeys=new Set([...Object.keys(state.entries),...Object.keys(meta.deletedDays||{})]);
+    for(const dk of dayKeys){
+      let payload=dayPayload(dk);
+      payload=await shrinkDoodle(dk,payload);
+      const h=hashOf(payload);
+      if(meta.hashes['d:'+dk]===h)continue;
+      await fb.writeDay(uid,dk,payload);
+      meta.hashes['d:'+dk]=h;
+    }
+    const sp=settingsPayload();
+    const sh=hashOf(sp);
+    if(meta.hashes.settings!==sh){
+      await fb.writeSettings(uid,sp);
+      meta.hashes.settings=sh;
+    }
+    const live=new Set(state.migr.map(m=>m.id));
+    for(const m of state.migr){
+      if(!m||!m.id)continue;
+      const payload=migPayload(m);
+      const h=hashOf(payload);
+      if(meta.hashes['m:'+m.id]===h)continue;
+      await fb.writeMig(uid,m.id,payload);
+      meta.hashes['m:'+m.id]=h;
+    }
+    for(const id of Object.keys(meta.deletedMigr||{})){
+      if(live.has(id))continue;
+      const payload={data:{id},updatedAt:meta.deletedMigr[id],deleted:true};
+      const h=hashOf(payload);
+      if(meta.hashes['m:'+id]===h)continue;
+      await fb.writeMig(uid,id,payload);
+      meta.hashes['m:'+id]=h;
+    }
+    meta.lastSync=nowTs();
+    saveMeta();
+    cloud.status='ok';
+    cloud.lastError=cloud.lastError&&cloud.lastError.indexOf('doodle')>=0?cloud.lastError:'';
+  }catch(e){
+    cloud.status=navigator.onLine?'error':'offline';
+    cloud.lastError=navigator.onLine?'No pude sincronizar ahora. Lo intento de nuevo en un momento.':'Sin conexión. Los cambios se suben cuando vuelva internet.';
+    setTimeout(()=>flushSync().catch(()=>{}),5000);
+  }
+  refreshAccountUI();
+}
+
+function tsOf(doc){
+  if(!doc)return 0;
+  if(typeof doc.updatedAt==='number')return doc.updatedAt;
+  if(doc.updatedAt&&typeof doc.updatedAt.toMillis==='function')return doc.updatedAt.toMillis();
+  return 0;
+}
+
+function mergeDay(localData,localTs,remote){
+  if(!remote)return {data:localData,ts:localTs||0,deleted:!localData};
+  const rTs=tsOf(remote);
+  if(remote.deleted){
+    if((localTs||0)>rTs)return {data:localData,ts:localTs,deleted:!localData};
+    return {data:null,ts:rTs,deleted:true};
+  }
+  const remoteData=remote.data||{};
+  if(!localData)return {data:remoteData,ts:rTs,deleted:false};
+  if(stable(localData)===stable(remoteData))return {data:localData,ts:Math.max(localTs||0,rTs),deleted:false};
+  if((localTs||0)>rTs)return {data:localData,ts:localTs,deleted:false};
+  if(rTs>(localTs||0))return {data:remoteData,ts:rTs,deleted:false};
+  return {data:Object.assign({},remoteData,localData),ts:localTs||rTs,deleted:false};
+}
+
+function applyRemoteDay(dk,remote){
+  const local=state.entries[dk]||null;
+  const localTs=meta.days[dk]||meta.deletedDays[dk]||0;
+  const merged=mergeDay(local,localTs,remote);
+  applyingRemote=true;
+  if(merged.deleted||!merged.data||!Object.keys(merged.data).length){
+    delete state.entries[dk];
+    if(merged.deleted)meta.deletedDays[dk]=merged.ts;
+  }else{
+    state.entries[dk]=merged.data;
+    meta.days[dk]=merged.ts;
+    delete meta.deletedDays[dk];
+  }
+  saveLocal();saveMeta();
+  applyingRemote=false;
+}
+
+function applyRemoteMig(id,remote){
+  applyingRemote=true;
+  const ix=state.migr.findIndex(m=>m.id===id);
+  const localTs=meta.migr[id]||meta.deletedMigr[id]||0;
+  const rTs=tsOf(remote);
+  if(remote&&remote.deleted){
+    if(localTs>rTs){applyingRemote=false;return}
+    if(ix>=0)state.migr.splice(ix,1);
+    meta.deletedMigr[id]=rTs; delete meta.migr[id];
+  }else if(remote&&remote.data){
+    if(ix>=0&&localTs>rTs){applyingRemote=false;return}
+    if(ix>=0)state.migr[ix]=remote.data; else state.migr.push(remote.data);
+    meta.migr[id]=rTs; delete meta.deletedMigr[id];
+  }
+  saveLocal();saveMeta();
+  applyingRemote=false;
+}
+
+function applyRemoteSettings(remote){
+  if(!remote)return;
+  const rTs=tsOf(remote);
+  if((meta.settings||0)>rTs)return;
+  applyingRemote=true;
+  if(remote.enabled)state.enabled=remote.enabled;
+  if(remote.colors)state.colors=remote.colors;
+  meta.settings=rTs;
+  saveLocal();saveMeta();
+  applyingRemote=false;
+}
+
+function cloudEmpty(all){
+  const days=Object.keys(all.days||{});
+  const migr=Object.keys(all.migr||{});
+  const hasSettings=!!(all.settings&&((all.settings.enabled&&Object.keys(all.settings.enabled).length)||(all.settings.colors&&Object.keys(all.settings.colors).length)||all.settings.updatedAt));
+  return !days.length&&!migr.length&&!hasSettings;
+}
+function localHasData(){
+  return Object.keys(state.entries).length||state.migr.length||Object.keys(state.enabled).length||Object.keys(state.colors).length;
+}
+
+function keepBackup(){
+  if(localStorage.getItem(BKEY))return;
+  try{
+    localStorage.setItem(BKEY,JSON.stringify({savedAt:new Date().toISOString(),state:clone(state),meta:clone(meta)}));
+  }catch(e){}
+}
+
+async function firstMerge(uid){
+  keepBackup();
+  const all=await fb.fetchAll(uid);
+  if(cloudEmpty(all)){
+    stampAllLocal();
+    meta.mergedUid=uid;
+    saveMeta();
+    await flushSync();
+    return;
+  }
+  const dayKeys=new Set([...Object.keys(state.entries),...Object.keys(all.days||{}),...Object.keys(meta.deletedDays||{})]);
+  applyingRemote=true;
+  for(const dk of dayKeys){
+    const merged=mergeDay(state.entries[dk]||null, meta.days[dk]||meta.deletedDays[dk]||0, all.days[dk]||null);
+    if(merged.deleted||!merged.data||!Object.keys(merged.data).length){
+      delete state.entries[dk];
+      if(merged.deleted)meta.deletedDays[dk]=merged.ts;
+    }else{
+      state.entries[dk]=merged.data;
+      meta.days[dk]=merged.ts||nowTs();
+      delete meta.deletedDays[dk];
+    }
+  }
+  const remoteMigr=all.migr||{};
+  const localById=Object.fromEntries(state.migr.filter(m=>m&&m.id).map(m=>[m.id,m]));
+  const migrIds=new Set([...Object.keys(localById),...Object.keys(remoteMigr),...Object.keys(meta.deletedMigr||{})]);
+  const nextMigr=[];
+  for(const id of migrIds){
+    const remote=remoteMigr[id];
+    const local=localById[id];
+    const localTs=meta.migr[id]||meta.deletedMigr[id]||0;
+    if(remote&&remote.deleted){
+      if(local&&localTs>tsOf(remote)){nextMigr.push(local);meta.migr[id]=localTs;delete meta.deletedMigr[id]}
+      else{meta.deletedMigr[id]=tsOf(remote);delete meta.migr[id]}
+      continue;
+    }
+    if(remote&&remote.data){
+      if(local&&localTs>tsOf(remote)){nextMigr.push(local)}
+      else{nextMigr.push(remote.data);meta.migr[id]=tsOf(remote);delete meta.deletedMigr[id]}
+      continue;
+    }
+    if(local){nextMigr.push(local);if(!meta.migr[id])meta.migr[id]=nowTs()}
+  }
+  state.migr=nextMigr;
+  if(all.settings){
+    const rTs=tsOf(all.settings);
+    if((meta.settings||0)<=rTs){
+      if(all.settings.enabled)state.enabled=all.settings.enabled;
+      if(all.settings.colors)state.colors=all.settings.colors;
+      meta.settings=rTs;
+    }
+  }else if(!meta.settings){
+    meta.settings=nowTs();
+  }
+  saveLocal();
+  applyingRemote=false;
+  meta.mergedUid=uid;
+  meta.hashes={};
+  saveMeta();
+  await flushSync();
+}
+
+function stopWatch(){
+  unsubs.forEach(u=>{try{u()}catch(e){}});
+  unsubs=[];
+}
+
+function startWatch(uid){
+  stopWatch();
+  unsubs.push(fb.watch(uid,{
+    day:(dk,doc)=> {applyRemoteDay(dk,doc); if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName)) render(); else refreshChrome(); refreshAccountUI();},
+    mig:(id,doc)=>{applyRemoteMig(id,doc); render(); refreshAccountUI();},
+    settings:doc=>{applyRemoteSettings(doc); render(); refreshAccountUI();}
+  }));
+}
+
+let signedUid=null;
+async function afterSignIn(user){
+  if(signedUid===user.uid&&cloud.user){
+    cloud.user=user;
+    refreshAccountUI();
+    return;
+  }
+  signedUid=user.uid;
+  cloud.user=user;
+  cloud.lastError='';
+  cloud.busy=true;
+  cloud.status='syncing';
+  refreshAccountUI();
+  try{
+    if(meta.mergedUid!==user.uid) await firstMerge(user.uid);
+    else await flushSync();
+    startWatch(user.uid);
+    cloud.status='ok';
+  }catch(e){
+    cloud.status='error';
+    cloud.lastError='Entraste, pero no pude sincronizar todavía. Tus datos locales siguen aquí.';
+  }
+  cloud.busy=false;
+  refreshAccountUI();
+  if(parseHash().view==='ajustes')renderAjustes();
+}
+
+async function afterSignOut(){
+  signedUid=null;
+  stopWatch();
+  cloud.user=null;
+  cloud.status='local';
+  cloud.lastError='';
+  refreshAccountUI();
+  if(parseHash().view==='ajustes')renderAjustes();
+}
+
+function fieldVal(id){const el=document.getElementById(id);return el?String(el.value||'').trim():''}
+
+async function doGoogle(){
+  cloud.lastError='';
+  if(googleUnreliable()){
+    cloud.lastError='En la app de inicio del iPhone, usa correo y contraseña.';
+    refreshAccountUI();return;
+  }
+  try{await fb.signInGoogle()}
+  catch(e){cloud.lastError=authMessage(e);refreshAccountUI();toast(cloud.lastError)}
+}
+async function doEmail(){
+  const email=fieldVal('authEmail'), pass=fieldVal('authPass');
+  cloud.lastError='';
+  if(!email){cloud.lastError='Escribe tu correo.';refreshAccountUI();return}
+  if(!pass){cloud.lastError='Escribe tu contraseña.';refreshAccountUI();return}
+  try{
+    if(cloud.authMode==='signup')await fb.createEmail(email,pass);
+    else await fb.signInEmail(email,pass);
+  }catch(e){cloud.lastError=authMessage(e);refreshAccountUI();toast(cloud.lastError)}
+}
+async function doReset(){
+  const email=fieldVal('authEmail');
+  if(!email){cloud.lastError='Escribe tu correo para enviarte el enlace.';refreshAccountUI();return}
+  try{await fb.resetPassword(email);toast('Te envié un correo para restablecer la contraseña.');cloud.lastError='';refreshAccountUI()}
+  catch(e){cloud.lastError=authMessage(e);refreshAccountUI();toast(cloud.lastError)}
+}
+async function doLinkPass(){
+  const pass=fieldVal('linkPass');
+  if(!pass||pass.length<6){cloud.lastError='La contraseña necesita al menos 6 caracteres.';refreshAccountUI();return}
+  try{await fb.linkPassword(cloud.user.email,pass);toast('Contraseña agregada. Ya puedes usarla en el iPhone.');cloud.lastError='';if(auth&&auth.currentUser)cloud.user=auth.currentUser;refreshAccountUI();renderAjustes()}
+  catch(e){cloud.lastError=authMessage(e);refreshAccountUI();toast(cloud.lastError)}
+}
+async function doSignOut(){
+  try{await fb.signOut();toast('Sesión cerrada. Tus datos siguen en este dispositivo.')}
+  catch(e){cloud.lastError=authMessage(e);refreshAccountUI()}
+}
+
+function makeMock(){
+  const store=JSON.parse(sessionStorage.getItem('periodico-mock-cloud')||'{"users":{}}');
+  const listeners=[];
+  let user=JSON.parse(sessionStorage.getItem('periodico-mock-user')||'null');
+  const save=()=>sessionStorage.setItem('periodico-mock-cloud',JSON.stringify(store));
+  const emit=()=>listeners.forEach(fn=>fn(user));
+  function bucket(uid){store.users[uid]=store.users[uid]||{days:{},migr:{},settings:null};return store.users[uid]}
+  return {
+    onAuth(cb){listeners.push(cb);cb(user)},
+    async signInGoogle(){
+      user={uid:'mock-google',email:'soso@example.com',providerData:[{providerId:'google.com'}]};
+      sessionStorage.setItem('periodico-mock-user',JSON.stringify(user));emit();
+    },
+    async signInEmail(email){
+      user={uid:'mock-email',email,providerData:[{providerId:'password'}]};
+      sessionStorage.setItem('periodico-mock-user',JSON.stringify(user));emit();
+    },
+    async createEmail(email){return this.signInEmail(email)},
+    async resetPassword(){},
+    async linkPassword(){
+      if(!user)throw {code:'auth/requires-recent-login'};
+      user.providerData=user.providerData.concat([{providerId:'password'}]);
+      sessionStorage.setItem('periodico-mock-user',JSON.stringify(user));emit();
+    },
+    async signOut(){user=null;sessionStorage.removeItem('periodico-mock-user');emit()},
+    async fetchAll(uid){return clone(bucket(uid))},
+    async writeDay(uid,dk,doc){bucket(uid).days[dk]=clone(doc);save()},
+    async writeSettings(uid,doc){bucket(uid).settings=clone(doc);save()},
+    async writeMig(uid,id,doc){bucket(uid).migr[id]=clone(doc);save()},
+    watch(uid,h){
+      const t=setInterval(()=>{},60000);
+      return ()=>clearInterval(t);
+    }
+  };
+}
+
+async function loadFirebase(){
+  const [appMod,authMod,fsMod]=await Promise.all([
+    import(FB_BASE+'firebase-app.js'),
+    import(FB_BASE+'firebase-auth.js'),
+    import(FB_BASE+'firebase-firestore.js')
+  ]);
+  const app=appMod.initializeApp(FB_CONFIG);
+  auth=authMod.getAuth(app);
+  await authMod.setPersistence(auth, authMod.browserLocalPersistence);
+  auth.languageCode='es';
+  try{
+    db=fsMod.initializeFirestore(app,{localCache:fsMod.persistentLocalCache({tabManager:fsMod.persistentMultipleTabManager()})});
+  }catch(e){
+    db=fsMod.getFirestore(app);
+  }
+  if(useEmulator()){
+    authMod.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});
+    fsMod.connectFirestoreEmulator(db,'127.0.0.1',8080);
+  }
+  const googleProvider=new authMod.GoogleAuthProvider();
+  googleProvider.setCustomParameters({prompt:'select_account'});
+  fb={
+    onAuth(cb){authMod.onAuthStateChanged(auth,cb)},
+    signInGoogle(){return authMod.signInWithPopup(auth,googleProvider)},
+    signInEmail(email,pass){return authMod.signInWithEmailAndPassword(auth,email,pass)},
+    createEmail(email,pass){return authMod.createUserWithEmailAndPassword(auth,email,pass)},
+    resetPassword(email){return authMod.sendPasswordResetEmail(auth,email)},
+    async linkPassword(email,pass){
+      const cred=authMod.EmailAuthProvider.credential(email,pass);
+      return authMod.linkWithCredential(auth.currentUser,cred);
+    },
+    signOut(){return authMod.signOut(auth)},
+    async fetchAll(uid){
+      const days={},migr={};
+      const daySnap=await fsMod.getDocs(fsMod.collection(db,'users',uid,'days'));
+      daySnap.forEach(d=>{days[d.id]=d.data()});
+      const migSnap=await fsMod.getDocs(fsMod.collection(db,'users',uid,'migraines'));
+      migSnap.forEach(d=>{migr[d.id]=d.data()});
+      const setSnap=await fsMod.getDoc(fsMod.doc(db,'users',uid,'settings','trackers'));
+      return {days,migr,settings:setSnap.exists()?setSnap.data():null};
+    },
+    writeDay(uid,dk,doc){return fsMod.setDoc(fsMod.doc(db,'users',uid,'days',dk),doc)},
+    writeSettings(uid,doc){return fsMod.setDoc(fsMod.doc(db,'users',uid,'settings','trackers'),doc)},
+    writeMig(uid,id,doc){return fsMod.setDoc(fsMod.doc(db,'users',uid,'migraines',id),doc)},
+    watch(uid,h){
+      const u1=fsMod.onSnapshot(fsMod.collection(db,'users',uid,'days'),snap=>{
+        snap.docChanges().forEach(ch=>{if(ch.type!=='removed')h.day(ch.doc.id,ch.doc.data())});
+      });
+      const u2=fsMod.onSnapshot(fsMod.collection(db,'users',uid,'migraines'),snap=>{
+        snap.docChanges().forEach(ch=>{if(ch.type!=='removed')h.mig(ch.doc.id,ch.doc.data())});
+      });
+      const u3=fsMod.onSnapshot(fsMod.doc(db,'users',uid,'settings','trackers'),snap=>{
+        if(snap.exists())h.settings(snap.data());
+      });
+      return ()=>{u1();u2();u3()};
+    }
+  };
+}
+
+async function initCloud(){
+  if(GAS)return;
+  try{
+    if(useMock()) fb=makeMock();
+    else await loadFirebase();
+    cloud.ready=true;
+    fb.onAuth(user=>{
+      if(user) afterSignIn(user);
+      else afterSignOut();
+    });
+  }catch(e){
+    cloud.failed=true;
+    cloud.ready=true;
+    refreshAccountUI();
+  }
+}
+
+window.addEventListener('online',()=>{if(cloud.user)flushSync().catch(()=>{})});
+window.addEventListener('offline',()=>{if(cloud.user){cloud.status='offline';refreshAccountUI()}});
+window.PeriodicoSync={mergeDay,cloudEmpty,dayPayload,googleUnreliable,authMessage,DAY_DOC_LIMIT};
 
 async function boot(){
   if(GAS){
@@ -1410,6 +2104,7 @@ async function boot(){
   }
   if(!location.hash)location.hash='hoy';
   render();
+  initCloud();
 }
 boot();
 
@@ -1417,6 +2112,9 @@ if('serviceWorker' in navigator){
   const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload()});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible')navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
+  });
 }
 
 </script>
